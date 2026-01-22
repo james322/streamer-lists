@@ -1,0 +1,21 @@
+{
+  "projectName": "streamer",
+  "mode": "file-router",
+  "typescript": true,
+  "packageManager": "npm",
+  "tailwind": true,
+  "addOnOptions": {},
+  "git": true,
+  "version": 1,
+  "framework": "react-cra",
+  "chosenAddOns": [
+    "eslint",
+    "cloudflare",
+    "start",
+    "convex",
+    "shadcn",
+    "tanstack-query",
+    "better-auth",
+    "compiler"
+  ]
+}
