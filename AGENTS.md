@@ -34,29 +34,34 @@ convex/
 
 ## Implementation Plan
 
-### Phase 1: Authentication
-- [ ] Configure better-auth with Twitch OAuth provider
-- [ ] Create sign-in/sign-out UI
-- [ ] Store user info in Convex (users table)
+### Phase 1: Authentication ✅
 
-### Phase 2: Database Schema
-- [ ] `users` - Twitch user data (id, username, avatar, twitchId)
-- [ ] `lists` - User's streamer lists (id, userId, name, createdAt)
-- [ ] `listStreamers` - Streamers in lists (id, listId, twitchUsername, order)
+- [x] Configure better-auth with Twitch OAuth provider
+- [x] Create sign-in/sign-out UI (`/login` route)
+- [x] Store user info in Convex (users table)
+
+### Phase 2: Database Schema ✅
+
+- [x] `users` - Twitch user data (id, username, avatar, twitchId)
+- [x] `lists` - User's streamer lists (id, userId, name)
+- [x] `listStreamers` - Streamers in lists (id, listId, twitchUsername, order)
 
 ### Phase 3: Core Features
+
 - [ ] Create/edit/delete lists
 - [ ] Search and add streamers to lists (via Twitch API)
 - [ ] Reorder streamers within a list
 - [ ] Remove streamers from lists
 
 ### Phase 4: Viewer Experience
+
 - [ ] List view page with Twitch embed player
 - [ ] Show live/offline status for each streamer (poll Twitch API)
 - [ ] Auto-select first live streamer when opening list
 - [ ] Auto-switch to next live streamer when current goes offline
 
 ### Phase 5: Polish
+
 - [ ] Responsive design
 - [ ] Loading states and error handling
 - [ ] User settings/preferences
