@@ -1,0 +1,211 @@
+import { useState, useEffect, useCallback } from 'react'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { useQuery } from 'convex/react'
+import { ArrowLeft, Circle } from 'lucide-react'
+
+import { api } from '../../convex/_generated/api'
+import type { Id } from '../../convex/_generated/dataModel'
+
+export const Route = createFileRoute('/watch/$listId')({
+  component: WatchPage,
+})
+
+type StreamStatus = Record<string, boolean>
+
+function WatchPage() {
+  const { listId } = Route.useParams()
+  const [selectedStreamer, setSelectedStreamer] = useState<string | null>(null)
+  const [streamStatus, setStreamStatus] = useState<StreamStatus>({})
+  const [isPolling, setIsPolling] = useState(false)
+
+  const list = useQuery(api.lists.getList, {
+    listId: listId as Id<'lists'>,
+  })
+
+  const streamers = useQuery(api.streamers.getListStreamers, {
+    listId: listId as Id<'lists'>,
+  })
+
+  const checkStreamStatus = useCallback(async (usernames: string[]) => {
+    if (usernames.length === 0) return {}
+
+    try {
+      const response = await fetch(
+        `/api/twitch/streams?usernames=${usernames.join(',')}`
+      )
+      if (!response.ok) return {}
+      const data = (await response.json()) as { live: string[] }
+      const status: StreamStatus = {}
+      for (const username of usernames) {
+        status[username.toLowerCase()] = data.live.includes(
+          username.toLowerCase()
+        )
+      }
+      return status
+    } catch {
+      return {}
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!streamers || streamers.length === 0) return
+
+    const usernames = streamers.map((s) => s.twitchUsername)
+
+    const poll = async () => {
+      setIsPolling(true)
+      const status = await checkStreamStatus(usernames)
+      setStreamStatus(status)
+      setIsPolling(false)
+    }
+
+    poll()
+    const interval = setInterval(poll, 30000)
+
+    return () => clearInterval(interval)
+  }, [streamers, checkStreamStatus])
+
+  useEffect(() => {
+    if (!streamers || streamers.length === 0) return
+
+    if (!selectedStreamer) {
+      const firstLive = streamers.find(
+        (s) => streamStatus[s.twitchUsername.toLowerCase()]
+      )
+      if (firstLive) {
+        setSelectedStreamer(firstLive.twitchUsername)
+      } else if (streamers[0]) {
+        setSelectedStreamer(streamers[0].twitchUsername)
+      }
+    }
+  }, [streamers, streamStatus, selectedStreamer])
+
+  useEffect(() => {
+    if (!selectedStreamer || !streamers) return
+
+    const isCurrentLive = streamStatus[selectedStreamer.toLowerCase()]
+    if (isCurrentLive === false) {
+      const nextLive = streamers.find(
+        (s) =>
+          s.twitchUsername.toLowerCase() !== selectedStreamer.toLowerCase() &&
+          streamStatus[s.twitchUsername.toLowerCase()]
+      )
+      if (nextLive) {
+        setSelectedStreamer(nextLive.twitchUsername)
+      }
+    }
+  }, [streamStatus, selectedStreamer, streamers])
+
+  if (list === undefined || streamers === undefined) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-purple-200 border-t-purple-600" />
+      </div>
+    )
+  }
+
+  if (list === null) {
+    return (
+      <div className="max-w-2xl mx-auto p-6">
+        <p className="text-neutral-500">List not found</p>
+        <Link to="/lists" className="text-purple-500 hover:underline">
+          Back to lists
+        </Link>
+      </div>
+    )
+  }
+
+  if (streamers.length === 0) {
+    return (
+      <div className="max-w-2xl mx-auto p-6">
+        <Link
+          to="/list/$listId"
+          params={{ listId }}
+          className="inline-flex items-center gap-2 text-neutral-500 hover:text-neutral-700 mb-4"
+        >
+          <ArrowLeft size={18} />
+          Back to list
+        </Link>
+        <p className="text-neutral-500">No streamers in this list.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col lg:flex-row h-[calc(100vh-64px)]">
+      <div className="flex-1 bg-black">
+        {selectedStreamer ? (
+          <iframe
+            src={`https://player.twitch.tv/?channel=${selectedStreamer}&parent=${window.location.hostname}`}
+            frameBorder="0"
+            allowFullScreen
+            scrolling="no"
+            className="w-full h-full min-h-[400px]"
+            title={`${selectedStreamer} stream`}
+          />
+        ) : (
+          <div className="flex items-center justify-center h-full text-neutral-500">
+            Select a streamer to watch
+          </div>
+        )}
+      </div>
+
+      <div className="w-full lg:w-80 bg-gray-900 border-t lg:border-t-0 lg:border-l border-gray-800 overflow-y-auto">
+        <div className="p-4 border-b border-gray-800">
+          <Link
+            to="/list/$listId"
+            params={{ listId }}
+            className="inline-flex items-center gap-2 text-gray-400 hover:text-white text-sm mb-2"
+          >
+            <ArrowLeft size={14} />
+            Edit list
+          </Link>
+          <h2 className="text-lg font-semibold text-white">{list.name}</h2>
+          {isPolling && (
+            <p className="text-xs text-gray-500 mt-1">Checking status...</p>
+          )}
+        </div>
+
+        <div className="divide-y divide-gray-800">
+          {streamers.map((streamer) => {
+            const isLive = streamStatus[streamer.twitchUsername.toLowerCase()]
+            const isSelected =
+              selectedStreamer?.toLowerCase() ===
+              streamer.twitchUsername.toLowerCase()
+
+            return (
+              <button
+                key={streamer._id}
+                onClick={() => setSelectedStreamer(streamer.twitchUsername)}
+                className={`w-full p-4 flex items-center gap-3 text-left transition-colors ${
+                  isSelected
+                    ? 'bg-purple-600/20 border-l-2 border-purple-500'
+                    : 'hover:bg-gray-800'
+                }`}
+              >
+                <Circle
+                  size={10}
+                  className={
+                    isLive
+                      ? 'text-red-500 fill-red-500'
+                      : 'text-gray-600 fill-gray-600'
+                  }
+                />
+                <div className="flex-1 min-w-0">
+                  <p
+                    className={`font-medium truncate ${isSelected ? 'text-purple-400' : 'text-white'}`}
+                  >
+                    {streamer.displayName || streamer.twitchUsername}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {isLive ? 'Live' : 'Offline'}
+                  </p>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}

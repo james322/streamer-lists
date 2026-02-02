@@ -10,7 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ListsRouteImport } from './routes/lists'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as WatchListIdRouteImport } from './routes/watch.$listId'
+import { Route as ListListIdRouteImport } from './routes/list.$listId'
 import { Route as DemoTanstackQueryRouteImport } from './routes/demo/tanstack-query'
 import { Route as DemoConvexRouteImport } from './routes/demo/convex'
 import { Route as DemoBetterAuthRouteImport } from './routes/demo/better-auth'
@@ -18,6 +21,8 @@ import { Route as DemoStartServerFuncsRouteImport } from './routes/demo/start.se
 import { Route as DemoStartApiRequestRouteImport } from './routes/demo/start.api-request'
 import { Route as DemoApiTqTodosRouteImport } from './routes/demo/api.tq-todos'
 import { Route as DemoApiNamesRouteImport } from './routes/demo/api.names'
+import { Route as ApiTwitchStreamsRouteImport } from './routes/api/twitch/streams'
+import { Route as ApiTwitchSearchRouteImport } from './routes/api/twitch/search'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as DemoStartSsrIndexRouteImport } from './routes/demo/start.ssr.index'
 import { Route as DemoStartSsrSpaModeRouteImport } from './routes/demo/start.ssr.spa-mode'
@@ -29,9 +34,24 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ListsRoute = ListsRouteImport.update({
+  id: '/lists',
+  path: '/lists',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WatchListIdRoute = WatchListIdRouteImport.update({
+  id: '/watch/$listId',
+  path: '/watch/$listId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListListIdRoute = ListListIdRouteImport.update({
+  id: '/list/$listId',
+  path: '/list/$listId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoTanstackQueryRoute = DemoTanstackQueryRouteImport.update({
@@ -69,6 +89,16 @@ const DemoApiNamesRoute = DemoApiNamesRouteImport.update({
   path: '/demo/api/names',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTwitchStreamsRoute = ApiTwitchStreamsRouteImport.update({
+  id: '/api/twitch/streams',
+  path: '/api/twitch/streams',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTwitchSearchRoute = ApiTwitchSearchRouteImport.update({
+  id: '/api/twitch/search',
+  path: '/api/twitch/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -97,11 +127,16 @@ const DemoStartSsrDataOnlyRoute = DemoStartSsrDataOnlyRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/lists': typeof ListsRoute
   '/login': typeof LoginRoute
   '/demo/better-auth': typeof DemoBetterAuthRoute
   '/demo/convex': typeof DemoConvexRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/list/$listId': typeof ListListIdRoute
+  '/watch/$listId': typeof WatchListIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/twitch/search': typeof ApiTwitchSearchRoute
+  '/api/twitch/streams': typeof ApiTwitchStreamsRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/api/tq-todos': typeof DemoApiTqTodosRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
@@ -113,11 +148,16 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/lists': typeof ListsRoute
   '/login': typeof LoginRoute
   '/demo/better-auth': typeof DemoBetterAuthRoute
   '/demo/convex': typeof DemoConvexRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/list/$listId': typeof ListListIdRoute
+  '/watch/$listId': typeof WatchListIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/twitch/search': typeof ApiTwitchSearchRoute
+  '/api/twitch/streams': typeof ApiTwitchStreamsRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/api/tq-todos': typeof DemoApiTqTodosRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
@@ -130,11 +170,16 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/lists': typeof ListsRoute
   '/login': typeof LoginRoute
   '/demo/better-auth': typeof DemoBetterAuthRoute
   '/demo/convex': typeof DemoConvexRoute
   '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/list/$listId': typeof ListListIdRoute
+  '/watch/$listId': typeof WatchListIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/twitch/search': typeof ApiTwitchSearchRoute
+  '/api/twitch/streams': typeof ApiTwitchStreamsRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/api/tq-todos': typeof DemoApiTqTodosRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
@@ -148,11 +193,16 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/lists'
     | '/login'
     | '/demo/better-auth'
     | '/demo/convex'
     | '/demo/tanstack-query'
+    | '/list/$listId'
+    | '/watch/$listId'
     | '/api/auth/$'
+    | '/api/twitch/search'
+    | '/api/twitch/streams'
     | '/demo/api/names'
     | '/demo/api/tq-todos'
     | '/demo/start/api-request'
@@ -164,11 +214,16 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/lists'
     | '/login'
     | '/demo/better-auth'
     | '/demo/convex'
     | '/demo/tanstack-query'
+    | '/list/$listId'
+    | '/watch/$listId'
     | '/api/auth/$'
+    | '/api/twitch/search'
+    | '/api/twitch/streams'
     | '/demo/api/names'
     | '/demo/api/tq-todos'
     | '/demo/start/api-request'
@@ -180,11 +235,16 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/lists'
     | '/login'
     | '/demo/better-auth'
     | '/demo/convex'
     | '/demo/tanstack-query'
+    | '/list/$listId'
+    | '/watch/$listId'
     | '/api/auth/$'
+    | '/api/twitch/search'
+    | '/api/twitch/streams'
     | '/demo/api/names'
     | '/demo/api/tq-todos'
     | '/demo/start/api-request'
@@ -197,11 +257,16 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ListsRoute: typeof ListsRoute
   LoginRoute: typeof LoginRoute
   DemoBetterAuthRoute: typeof DemoBetterAuthRoute
   DemoConvexRoute: typeof DemoConvexRoute
   DemoTanstackQueryRoute: typeof DemoTanstackQueryRoute
+  ListListIdRoute: typeof ListListIdRoute
+  WatchListIdRoute: typeof WatchListIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiTwitchSearchRoute: typeof ApiTwitchSearchRoute
+  ApiTwitchStreamsRoute: typeof ApiTwitchStreamsRoute
   DemoApiNamesRoute: typeof DemoApiNamesRoute
   DemoApiTqTodosRoute: typeof DemoApiTqTodosRoute
   DemoStartApiRequestRoute: typeof DemoStartApiRequestRoute
@@ -221,11 +286,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lists': {
+      id: '/lists'
+      path: '/lists'
+      fullPath: '/lists'
+      preLoaderRoute: typeof ListsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/watch/$listId': {
+      id: '/watch/$listId'
+      path: '/watch/$listId'
+      fullPath: '/watch/$listId'
+      preLoaderRoute: typeof WatchListIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/list/$listId': {
+      id: '/list/$listId'
+      path: '/list/$listId'
+      fullPath: '/list/$listId'
+      preLoaderRoute: typeof ListListIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo/tanstack-query': {
@@ -277,6 +363,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoApiNamesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/twitch/streams': {
+      id: '/api/twitch/streams'
+      path: '/api/twitch/streams'
+      fullPath: '/api/twitch/streams'
+      preLoaderRoute: typeof ApiTwitchStreamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/twitch/search': {
+      id: '/api/twitch/search'
+      path: '/api/twitch/search'
+      fullPath: '/api/twitch/search'
+      preLoaderRoute: typeof ApiTwitchSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -317,11 +417,16 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ListsRoute: ListsRoute,
   LoginRoute: LoginRoute,
   DemoBetterAuthRoute: DemoBetterAuthRoute,
   DemoConvexRoute: DemoConvexRoute,
   DemoTanstackQueryRoute: DemoTanstackQueryRoute,
+  ListListIdRoute: ListListIdRoute,
+  WatchListIdRoute: WatchListIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiTwitchSearchRoute: ApiTwitchSearchRoute,
+  ApiTwitchStreamsRoute: ApiTwitchStreamsRoute,
   DemoApiNamesRoute: DemoApiNamesRoute,
   DemoApiTqTodosRoute: DemoApiTqTodosRoute,
   DemoStartApiRequestRoute: DemoStartApiRequestRoute,

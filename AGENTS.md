@@ -48,17 +48,17 @@ convex/
 
 ### Phase 3: Core Features
 
-- [ ] Create/edit/delete lists
-- [ ] Search and add streamers to lists (via Twitch API)
-- [ ] Reorder streamers within a list
-- [ ] Remove streamers from lists
+- [x] Create/edit/delete lists
+- [x] Search and add streamers to lists (via Twitch API)
+- [x] Reorder streamers within a list
+- [x] Remove streamers from lists
 
 ### Phase 4: Viewer Experience
 
-- [ ] List view page with Twitch embed player
-- [ ] Show live/offline status for each streamer (poll Twitch API)
-- [ ] Auto-select first live streamer when opening list
-- [ ] Auto-switch to next live streamer when current goes offline
+- [x] List view page with Twitch embed player
+- [x] Show live/offline status for each streamer (poll Twitch API)
+- [x] Auto-select first live streamer when opening list
+- [x] Auto-switch to next live streamer when current goes offline
 
 ### Phase 5: Polish
 

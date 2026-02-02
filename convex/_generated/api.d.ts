@@ -8,6 +8,8 @@
  * @module
  */
 
+import type * as lists from "../lists.js";
+import type * as streamers from "../streamers.js";
 import type * as users from "../users.js";
 
 import type {
@@ -17,6 +19,8 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  lists: typeof lists;
+  streamers: typeof streamers;
   users: typeof users;
 }>;
 
