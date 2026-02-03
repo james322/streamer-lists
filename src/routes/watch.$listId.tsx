@@ -133,24 +133,38 @@ function WatchPage() {
 
   return (
     <div className="flex flex-col lg:flex-row h-[calc(100vh-64px)]">
-      <div className="flex-1 bg-black">
-        {selectedStreamer ? (
-          <iframe
-            src={`https://player.twitch.tv/?channel=${selectedStreamer}&parent=${window.location.hostname}`}
-            frameBorder="0"
-            allowFullScreen
-            scrolling="no"
-            className="w-full h-full min-h-[400px]"
-            title={`${selectedStreamer} stream`}
-          />
-        ) : (
-          <div className="flex items-center justify-center h-full text-neutral-500">
-            Select a streamer to watch
+      <div className="flex-1 flex flex-col lg:flex-row bg-black">
+        <div className="flex-1 min-h-[300px] lg:min-h-0">
+          {selectedStreamer ? (
+            <iframe
+              src={`https://player.twitch.tv/?channel=${selectedStreamer}&parent=${window.location.hostname}`}
+              frameBorder="0"
+              allowFullScreen
+              scrolling="no"
+              className="w-full h-full"
+              title={`${selectedStreamer} stream`}
+            />
+          ) : (
+            <div className="flex items-center justify-center h-full text-neutral-500">
+              Select a streamer to watch
+            </div>
+          )}
+        </div>
+
+        {selectedStreamer && (
+          <div className="w-full lg:w-96 h-[400px] lg:h-full border-t lg:border-t-0 lg:border-l border-gray-800">
+            <iframe
+              src={`https://www.twitch.tv/embed/${selectedStreamer}/chat?parent=${window.location.hostname}&darkpopout`}
+              frameBorder="0"
+              scrolling="no"
+              className="w-full h-full"
+              title={`${selectedStreamer} chat`}
+            />
           </div>
         )}
       </div>
 
-      <div className="w-full lg:w-80 bg-gray-900 border-t lg:border-t-0 lg:border-l border-gray-800 overflow-y-auto">
+      <div className="w-full lg:w-72 bg-gray-900 border-t lg:border-t-0 lg:border-l border-gray-800 overflow-y-auto">
         <div className="p-4 border-b border-gray-800">
           <Link
             to="/list/$listId"
