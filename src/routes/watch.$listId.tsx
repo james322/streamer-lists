@@ -1,22 +1,27 @@
 import { useState, useEffect, useCallback } from 'react'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useQuery } from 'convex/react'
-import { ArrowLeft, Circle } from 'lucide-react'
+import { ArrowLeft, Circle, PanelRightClose, PanelRightOpen } from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
 
 export const Route = createFileRoute('/watch/$listId')({
   component: WatchPage,
+  validateSearch: (search: Record<string, unknown>) => ({
+    streamer: (search.streamer as string) || undefined,
+  }),
 })
 
 type StreamStatus = Record<string, boolean>
 
 function WatchPage() {
   const { listId } = Route.useParams()
-  const [selectedStreamer, setSelectedStreamer] = useState<string | null>(null)
+  const { streamer: streamerParam } = Route.useSearch()
+  const navigate = useNavigate()
   const [streamStatus, setStreamStatus] = useState<StreamStatus>({})
   const [isPolling, setIsPolling] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(true)
 
   const list = useQuery(api.lists.getList, {
     listId: listId as Id<'lists'>,
@@ -25,6 +30,17 @@ function WatchPage() {
   const streamers = useQuery(api.streamers.getListStreamers, {
     listId: listId as Id<'lists'>,
   })
+
+  const selectedStreamer = streamerParam || null
+
+  const setSelectedStreamer = (username: string) => {
+    navigate({
+      to: '/watch/$listId',
+      params: { listId },
+      search: { streamer: username },
+      replace: true,
+    })
+  }
 
   const checkStreamStatus = useCallback(async (usernames: string[]) => {
     if (usernames.length === 0) return {}
@@ -132,7 +148,7 @@ function WatchPage() {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row h-[calc(100vh-64px)]">
+    <div className="relative flex flex-col lg:flex-row h-[calc(100vh-64px)]">
       <div className="flex-1 flex flex-col lg:flex-row bg-black">
         <div className="flex-1 min-h-[300px] lg:min-h-0">
           {selectedStreamer ? (
@@ -164,62 +180,78 @@ function WatchPage() {
         )}
       </div>
 
-      <div className="w-full lg:w-72 bg-gray-900 border-t lg:border-t-0 lg:border-l border-gray-800 overflow-y-auto">
-        <div className="p-4 border-b border-gray-800">
-          <Link
-            to="/list/$listId"
-            params={{ listId }}
-            className="inline-flex items-center gap-2 text-gray-400 hover:text-white text-sm mb-2"
-          >
-            <ArrowLeft size={14} />
-            Edit list
-          </Link>
-          <h2 className="text-lg font-semibold text-white">{list.name}</h2>
-          {isPolling && (
-            <p className="text-xs text-gray-500 mt-1">Checking status...</p>
+      <div className="hidden lg:flex items-center bg-gray-900 border-t lg:border-t-0 lg:border-l border-gray-800">
+        <button
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+          className="p-2 h-full hover:bg-gray-800 text-gray-400 hover:text-white transition-colors"
+          title={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+        >
+          {sidebarOpen ? (
+            <PanelRightClose size={20} />
+          ) : (
+            <PanelRightOpen size={20} />
           )}
-        </div>
-
-        <div className="divide-y divide-gray-800">
-          {streamers.map((streamer) => {
-            const isLive = streamStatus[streamer.twitchUsername.toLowerCase()]
-            const isSelected =
-              selectedStreamer?.toLowerCase() ===
-              streamer.twitchUsername.toLowerCase()
-
-            return (
-              <button
-                key={streamer._id}
-                onClick={() => setSelectedStreamer(streamer.twitchUsername)}
-                className={`w-full p-4 flex items-center gap-3 text-left transition-colors ${
-                  isSelected
-                    ? 'bg-purple-600/20 border-l-2 border-purple-500'
-                    : 'hover:bg-gray-800'
-                }`}
-              >
-                <Circle
-                  size={10}
-                  className={
-                    isLive
-                      ? 'text-red-500 fill-red-500'
-                      : 'text-gray-600 fill-gray-600'
-                  }
-                />
-                <div className="flex-1 min-w-0">
-                  <p
-                    className={`font-medium truncate ${isSelected ? 'text-purple-400' : 'text-white'}`}
-                  >
-                    {streamer.displayName || streamer.twitchUsername}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {isLive ? 'Live' : 'Offline'}
-                  </p>
-                </div>
-              </button>
-            )
-          })}
-        </div>
+        </button>
       </div>
+
+      {sidebarOpen && (
+        <div className="w-full lg:w-72 bg-gray-900 border-t lg:border-t-0 lg:border-l border-gray-800 overflow-y-auto">
+          <div className="p-4 border-b border-gray-800">
+            <Link
+              to="/list/$listId"
+              params={{ listId }}
+              className="inline-flex items-center gap-2 text-gray-400 hover:text-white text-sm mb-2"
+            >
+              <ArrowLeft size={14} />
+              Edit list
+            </Link>
+            <h2 className="text-lg font-semibold text-white">{list.name}</h2>
+            {isPolling && (
+              <p className="text-xs text-gray-500 mt-1">Checking status...</p>
+            )}
+          </div>
+
+          <div className="divide-y divide-gray-800">
+            {streamers.map((streamer) => {
+              const isLive = streamStatus[streamer.twitchUsername.toLowerCase()]
+              const isSelected =
+                selectedStreamer?.toLowerCase() ===
+                streamer.twitchUsername.toLowerCase()
+
+              return (
+                <button
+                  key={streamer._id}
+                  onClick={() => setSelectedStreamer(streamer.twitchUsername)}
+                  className={`w-full p-4 flex items-center gap-3 text-left transition-colors ${
+                    isSelected
+                      ? 'bg-purple-600/20 border-l-2 border-purple-500'
+                      : 'hover:bg-gray-800'
+                  }`}
+                >
+                  <Circle
+                    size={10}
+                    className={
+                      isLive
+                        ? 'text-red-500 fill-red-500'
+                        : 'text-gray-600 fill-gray-600'
+                    }
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p
+                      className={`font-medium truncate ${isSelected ? 'text-purple-400' : 'text-white'}`}
+                    >
+                      {streamer.displayName || streamer.twitchUsername}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {isLive ? 'Live' : 'Offline'}
+                    </p>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
