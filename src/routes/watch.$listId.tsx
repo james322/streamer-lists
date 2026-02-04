@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQuery } from 'convex/react'
-import {
-  ArrowLeft,
-  Circle,
-  PanelRightClose,
-  PanelRightOpen,
-} from 'lucide-react'
+import { ArrowLeft, Circle } from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
@@ -19,6 +14,20 @@ import {
   ComboboxItem,
   ComboboxList,
 } from '@/components/ui/combobox'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarRail,
+  SidebarTrigger,
+} from '@/components/ui/sidebar'
 
 export const Route = createFileRoute('/watch/$listId')({
   component: WatchPage,
@@ -36,7 +45,6 @@ function WatchPage() {
   const { data: session } = authClient.useSession()
   const [streamStatus, setStreamStatus] = useState<StreamStatus>({})
   const [isPolling, setIsPolling] = useState(false)
-  const [sidebarOpen, setSidebarOpen] = useState(true)
   const [twitchAccountId, setTwitchAccountId] = useState<string | null>(null)
 
   const list = useQuery(api.lists.getList, {
@@ -212,138 +220,150 @@ function WatchPage() {
   }
 
   return (
-    <div className="relative flex flex-col lg:flex-row h-[calc(100vh-64px)]">
-      <div className="flex-1 flex flex-col lg:flex-row bg-black">
-        <div className="flex-1 min-h-[300px] lg:min-h-0">
-          {selectedStreamer ? (
-            <iframe
-              src={`https://player.twitch.tv/?channel=${selectedStreamer}&parent=${window.location.hostname}`}
-              frameBorder="0"
-              allowFullScreen
-              scrolling="no"
-              className="w-full h-full"
-              title={`${selectedStreamer} stream`}
-            />
-          ) : (
-            <div className="flex items-center justify-center h-full text-neutral-500">
-              Select a streamer to watch
+    <SidebarProvider defaultOpen={true}>
+      <div className="flex h-[calc(100vh-64px)] w-full">
+        {/* Main content area */}
+        <div className="flex-1 flex flex-col lg:flex-row bg-black">
+          <div className="flex-1 min-h-[300px] lg:min-h-0">
+            {selectedStreamer ? (
+              <iframe
+                src={`https://player.twitch.tv/?channel=${selectedStreamer}&parent=${window.location.hostname}`}
+                frameBorder="0"
+                allowFullScreen
+                scrolling="no"
+                className="w-full h-full"
+                title={`${selectedStreamer} stream`}
+              />
+            ) : (
+              <div className="flex items-center justify-center h-full text-neutral-500">
+                Select a streamer to watch
+              </div>
+            )}
+          </div>
+
+          {selectedStreamer && (
+            <div className="w-full lg:w-96 h-[400px] lg:h-full border-t lg:border-t-0 lg:border-l border-gray-800">
+              <iframe
+                src={`https://www.twitch.tv/embed/${selectedStreamer}/chat?parent=${window.location.hostname}&darkpopout`}
+                frameBorder="0"
+                scrolling="no"
+                className="w-full h-full"
+                title={`${selectedStreamer} chat`}
+              />
             </div>
           )}
         </div>
 
-        {selectedStreamer && (
-          <div className="w-full lg:w-96 h-[400px] lg:h-full border-t lg:border-t-0 lg:border-l border-gray-800">
-            <iframe
-              src={`https://www.twitch.tv/embed/${selectedStreamer}/chat?parent=${window.location.hostname}&darkpopout`}
-              frameBorder="0"
-              scrolling="no"
-              className="w-full h-full"
-              title={`${selectedStreamer} chat`}
-            />
-          </div>
-        )}
-      </div>
-
-      <div className="hidden lg:flex items-center bg-gray-900 border-t lg:border-t-0 lg:border-l border-gray-800">
-        <button
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="p-2 h-full hover:bg-gray-800 text-gray-400 hover:text-white transition-colors"
-          title={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-        >
-          {sidebarOpen ? (
-            <PanelRightClose size={20} />
-          ) : (
-            <PanelRightOpen size={20} />
-          )}
-        </button>
-      </div>
-
-      {sidebarOpen && (
-        <div className="w-full lg:w-72 bg-gray-900 border-t lg:border-t-0 lg:border-l border-gray-800 overflow-y-auto">
-          <div className="p-4 border-b border-gray-800">
-            <Link
-              to="/list/$listId"
-              params={{ listId }}
-              className="inline-flex items-center gap-2 text-gray-400 hover:text-white text-sm mb-3"
-            >
-              <ArrowLeft size={14} />
-              Edit list
-            </Link>
-
-            <Combobox
-              value={list}
-              onValueChange={(selectedList) => {
-                if (selectedList) {
-                  navigate({
-                    to: '/watch/$listId',
-                    params: { listId: selectedList._id },
-                    search: { streamer: undefined },
-                  })
-                }
-              }}
-              items={allLists ?? []}
-              isItemEqualToValue={(item, value) => item._id === value._id}
-              itemToStringLabel={(item) => item.name}
-            >
-              <ComboboxInput placeholder="Search lists..." className="w-full" />
-              <ComboboxContent>
-                <ComboboxEmpty>No lists found.</ComboboxEmpty>
-                <ComboboxList>
-                  {(item) => (
-                    <ComboboxItem key={item._id} value={item}>
-                      {item.name}
-                    </ComboboxItem>
-                  )}
-                </ComboboxList>
-              </ComboboxContent>
-            </Combobox>
-
-            {isPolling && (
-              <p className="text-xs text-gray-500 mt-1">Checking status...</p>
-            )}
-          </div>
-
-          <div className="divide-y divide-gray-800">
-            {streamers.map((streamer) => {
-              const isLive = streamStatus[streamer.twitchUsername.toLowerCase()]
-              const isSelected =
-                selectedStreamer?.toLowerCase() ===
-                streamer.twitchUsername.toLowerCase()
-
-              return (
-                <button
-                  key={streamer._id}
-                  onClick={() => setSelectedStreamer(streamer.twitchUsername)}
-                  className={`w-full p-4 flex items-center gap-3 text-left transition-colors ${
-                    isSelected
-                      ? 'bg-purple-600/20 border-l-2 border-purple-500'
-                      : 'hover:bg-gray-800'
-                  }`}
-                >
-                  <Circle
-                    size={10}
-                    className={
-                      isLive
-                        ? 'text-red-500 fill-red-500'
-                        : 'text-gray-600 fill-gray-600'
-                    }
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p
-                      className={`font-medium truncate ${isSelected ? 'text-purple-400' : 'text-white'}`}
-                    >
-                      {streamer.displayName || streamer.twitchUsername}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {isLive ? 'Live' : 'Offline'}
-                    </p>
-                  </div>
-                </button>
-              )
-            })}
-          </div>
+        {/* Toggle button */}
+        <div className="hidden lg:flex items-center bg-gray-900 border-l border-gray-800">
+          <SidebarTrigger className="text-gray-400 hover:text-white hover:bg-gray-800" />
         </div>
-      )}
-    </div>
+
+        {/* Shadcn Sidebar */}
+        <Sidebar side="right" variant="sidebar" collapsible="offcanvas">
+          <SidebarHeader className="border-b border-gray-800">
+            <div className="px-4 py-3">
+              <Link
+                to="/list/$listId"
+                params={{ listId }}
+                className="inline-flex items-center gap-2 text-gray-400 hover:text-white text-sm mb-3"
+              >
+                <ArrowLeft size={14} />
+                Edit list
+              </Link>
+
+              <Combobox
+                value={list}
+                onValueChange={(selectedList) => {
+                  if (selectedList) {
+                    navigate({
+                      to: '/watch/$listId',
+                      params: { listId: selectedList._id },
+                      search: { streamer: undefined },
+                    })
+                  }
+                }}
+                items={allLists ?? []}
+                isItemEqualToValue={(item, value) => item._id === value._id}
+                itemToStringLabel={(item) => item.name}
+              >
+                <ComboboxInput
+                  placeholder="Search lists..."
+                  className="w-full"
+                />
+                <ComboboxContent>
+                  <ComboboxEmpty>No lists found.</ComboboxEmpty>
+                  <ComboboxList>
+                    {(item) => (
+                      <ComboboxItem key={item._id} value={item}>
+                        {item.name}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
+
+              {isPolling && (
+                <p className="text-xs text-gray-500 mt-1">Checking status...</p>
+              )}
+            </div>
+          </SidebarHeader>
+
+          <SidebarContent className="bg-gray-900">
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-gray-500">
+                Streamers
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {streamers.map((streamer) => {
+                    const isLive =
+                      streamStatus[streamer.twitchUsername.toLowerCase()]
+                    const isSelected =
+                      selectedStreamer?.toLowerCase() ===
+                      streamer.twitchUsername.toLowerCase()
+
+                    return (
+                      <SidebarMenuItem key={streamer._id}>
+                        <SidebarMenuButton
+                          onClick={() =>
+                            setSelectedStreamer(streamer.twitchUsername)
+                          }
+                          isActive={isSelected}
+                          className={`w-full flex items-center gap-3 ${
+                            isSelected
+                              ? 'bg-purple-600/20 text-purple-400'
+                              : 'text-white hover:bg-gray-800'
+                          }`}
+                        >
+                          <Circle
+                            size={10}
+                            className={
+                              isLive
+                                ? 'text-red-500 fill-red-500'
+                                : 'text-gray-600 fill-gray-600'
+                            }
+                          />
+                          <div className="flex-1 min-w-0 text-left">
+                            <p className="font-medium truncate">
+                              {streamer.displayName || streamer.twitchUsername}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              {isLive ? 'Live' : 'Offline'}
+                            </p>
+                          </div>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    )
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+
+          <SidebarRail />
+        </Sidebar>
+      </div>
+    </SidebarProvider>
   )
 }
