@@ -255,18 +255,18 @@ function WatchPage() {
         </div>
 
         {/* Toggle button */}
-        <div className="hidden lg:flex items-center bg-gray-900 border-l border-gray-800">
-          <SidebarTrigger className="text-gray-400 hover:text-white hover:bg-gray-800" />
+        <div className="hidden lg:flex items-center border-l">
+          <SidebarTrigger />
         </div>
 
         {/* Shadcn Sidebar */}
         <Sidebar side="right" variant="sidebar" collapsible="offcanvas">
-          <SidebarHeader className="border-b border-gray-800">
+          <SidebarHeader>
             <div className="px-4 py-3">
               <Link
                 to="/list/$listId"
                 params={{ listId }}
-                className="inline-flex items-center gap-2 text-gray-400 hover:text-white text-sm mb-3"
+                className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground text-sm mb-3"
               >
                 <ArrowLeft size={14} />
                 Edit list
@@ -304,16 +304,16 @@ function WatchPage() {
               </Combobox>
 
               {isPolling && (
-                <p className="text-xs text-gray-500 mt-1">Checking status...</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Checking status...
+                </p>
               )}
             </div>
           </SidebarHeader>
 
-          <SidebarContent className="bg-gray-900">
+          <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel className="text-gray-500">
-                Streamers
-              </SidebarGroupLabel>
+              <SidebarGroupLabel>Streamers</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {streamers.map((streamer) => {
@@ -330,25 +330,20 @@ function WatchPage() {
                             setSelectedStreamer(streamer.twitchUsername)
                           }
                           isActive={isSelected}
-                          className={`w-full flex items-center gap-3 ${
-                            isSelected
-                              ? 'bg-purple-600/20 text-purple-400'
-                              : 'text-white hover:bg-gray-800'
-                          }`}
                         >
                           <Circle
                             size={10}
                             className={
                               isLive
                                 ? 'text-red-500 fill-red-500'
-                                : 'text-gray-600 fill-gray-600'
+                                : 'text-muted-foreground fill-muted-foreground'
                             }
                           />
                           <div className="flex-1 min-w-0 text-left">
                             <p className="font-medium truncate">
                               {streamer.displayName || streamer.twitchUsername}
                             </p>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-muted-foreground">
                               {isLive ? 'Live' : 'Offline'}
                             </p>
                           </div>
