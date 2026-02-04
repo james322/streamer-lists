@@ -251,14 +251,14 @@ function ListDetailPage() {
 
               <span className="text-sm text-neutral-400 w-6">{index + 1}</span>
 
-              <a
-                href={`https://twitch.tv/${streamer.twitchUsername}`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to="/watch/$listId"
+                params={{ listId }}
+                search={{ streamer: streamer.twitchUsername }}
                 className="flex-1 font-medium text-purple-500 hover:underline"
               >
                 {streamer.displayName || streamer.twitchUsername}
-              </a>
+              </Link>
 
               <button
                 onClick={() => handleRemoveStreamer(streamer._id)}
