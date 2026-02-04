@@ -112,6 +112,22 @@ function WatchPage() {
     }
   }, [streamStatus, selectedStreamer, streamers])
 
+  useEffect(() => {
+    if (selectedStreamer && list) {
+      const streamer = streamers?.find(
+        (s) => s.twitchUsername.toLowerCase() === selectedStreamer.toLowerCase()
+      )
+      const displayName = streamer?.displayName || selectedStreamer
+      document.title = `${displayName} - ${list.name}`
+    } else if (list) {
+      document.title = list.name
+    }
+
+    return () => {
+      document.title = 'Streamer Lists'
+    }
+  }, [selectedStreamer, list, streamers])
+
   if (list === undefined || streamers === undefined) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
