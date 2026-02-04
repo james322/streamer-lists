@@ -5,6 +5,15 @@ import { ArrowLeft, Circle, PanelRightClose, PanelRightOpen } from 'lucide-react
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
+import { authClient } from '@/lib/auth-client'
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from '@/components/ui/combobox'
 
 export const Route = createFileRoute('/watch/$listId')({
   component: WatchPage,
@@ -19,6 +28,7 @@ function WatchPage() {
   const { listId } = Route.useParams()
   const { streamer: streamerParam } = Route.useSearch()
   const navigate = useNavigate()
+  const { data: session } = authClient.useSession()
   const [streamStatus, setStreamStatus] = useState<StreamStatus>({})
   const [isPolling, setIsPolling] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(true)
@@ -30,6 +40,16 @@ function WatchPage() {
   const streamers = useQuery(api.streamers.getListStreamers, {
     listId: listId as Id<'lists'>,
   })
+
+  const user = useQuery(
+    api.users.getUserByTwitchId,
+    session?.user ? { twitchId: session.user.id } : 'skip'
+  )
+
+  const allLists = useQuery(
+    api.lists.getUserLists,
+    user ? { userId: user._id } : 'skip'
+  )
 
   const selectedStreamer = streamerParam || null
 
@@ -216,12 +236,38 @@ function WatchPage() {
             <Link
               to="/list/$listId"
               params={{ listId }}
-              className="inline-flex items-center gap-2 text-gray-400 hover:text-white text-sm mb-2"
+              className="inline-flex items-center gap-2 text-gray-400 hover:text-white text-sm mb-3"
             >
               <ArrowLeft size={14} />
               Edit list
             </Link>
-            <h2 className="text-lg font-semibold text-white">{list.name}</h2>
+
+            <Combobox
+              value={list}
+              onValueChange={(selectedList) => {
+                if (selectedList) {
+                  navigate({
+                    to: '/watch/$listId',
+                    params: { listId: selectedList._id },
+                  })
+                }
+              }}
+              items={allLists ?? []}
+              itemToStringValue={(l) => l.name}
+            >
+              <ComboboxInput placeholder="Search lists..." className="w-full" />
+              <ComboboxContent>
+                <ComboboxEmpty>No lists found.</ComboboxEmpty>
+                <ComboboxList>
+                  {(l) => (
+                    <ComboboxItem key={l._id} value={l}>
+                      {l.name}
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
+
             {isPolling && (
               <p className="text-xs text-gray-500 mt-1">Checking status...</p>
             )}
