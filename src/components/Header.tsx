@@ -1,10 +1,12 @@
 import { Link } from '@tanstack/react-router'
-import { List } from 'lucide-react'
+import { List, Moon, Sun } from 'lucide-react'
 import AuthHeader from '../integrations/better-auth/header-user.tsx'
 import { authClient } from '@/lib/auth-client'
+import { useTheme } from '@/lib/use-theme'
 
 export default function Header() {
   const { data: session } = authClient.useSession()
+  const { theme, toggleTheme } = useTheme()
 
   return (
     <header className="p-4 flex items-center justify-between bg-gray-900 text-white border-b border-gray-800">
@@ -29,7 +31,16 @@ export default function Header() {
           </Link>
         )}
       </div>
-      <AuthHeader />
+      <div className="flex items-center gap-4">
+        <button
+          onClick={toggleTheme}
+          className="p-2 text-gray-400 hover:text-white transition-colors"
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+        </button>
+        <AuthHeader />
+      </div>
     </header>
   )
 }

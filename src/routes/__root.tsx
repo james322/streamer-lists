@@ -7,6 +7,7 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import Header from '../components/Header'
+import { ThemeProvider } from '../lib/use-theme'
 
 import ConvexProvider from '../integrations/convex/provider'
 
@@ -52,10 +53,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <ConvexProvider>
-          <Header />
-          {children}
-          <TanStackDevtools
+        <ThemeProvider>
+          <ConvexProvider>
+            <Header />
+            {children}
+            <TanStackDevtools
             config={{
               position: 'bottom-right',
             }}
@@ -67,7 +69,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
               TanStackQueryDevtools,
             ]}
           />
-        </ConvexProvider>
+          </ConvexProvider>
+        </ThemeProvider>
         <Scripts />
       </body>
     </html>
