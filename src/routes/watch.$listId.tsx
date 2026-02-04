@@ -1,7 +1,12 @@
-import { useState, useEffect, useCallback } from 'react'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQuery } from 'convex/react'
-import { ArrowLeft, Circle, PanelRightClose, PanelRightOpen } from 'lucide-react'
+import {
+  ArrowLeft,
+  Circle,
+  PanelRightClose,
+  PanelRightOpen,
+} from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
@@ -32,6 +37,7 @@ function WatchPage() {
   const [streamStatus, setStreamStatus] = useState<StreamStatus>({})
   const [isPolling, setIsPolling] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [twitchAccountId, setTwitchAccountId] = useState<string | null>(null)
 
   const list = useQuery(api.lists.getList, {
     listId: listId as Id<'lists'>,
@@ -41,14 +47,35 @@ function WatchPage() {
     listId: listId as Id<'lists'>,
   })
 
+  // Fetch the actual Twitch account ID when session is available
+  useEffect(() => {
+    const fetchTwitchAccount = async () => {
+      if (session?.user) {
+        try {
+          const accounts = await authClient.listAccounts()
+          const twitchAccount = accounts.data?.find(
+            (acc) => acc.providerId === 'twitch',
+          )
+          if (twitchAccount?.accountId) {
+            setTwitchAccountId(twitchAccount.accountId)
+          }
+        } catch (error) {
+          console.error('Failed to fetch accounts:', error)
+        }
+      }
+    }
+
+    fetchTwitchAccount()
+  }, [session])
+
   const user = useQuery(
     api.users.getUserByTwitchId,
-    session?.user ? { twitchId: session.user.id } : 'skip'
+    twitchAccountId ? { twitchId: twitchAccountId } : 'skip',
   )
 
   const allLists = useQuery(
     api.lists.getUserLists,
-    user ? { userId: user._id } : 'skip'
+    user ? { userId: user._id } : 'skip',
   )
 
   const selectedStreamer = streamerParam || null
@@ -62,19 +89,19 @@ function WatchPage() {
     })
   }
 
-  const checkStreamStatus = useCallback(async (usernames: string[]) => {
+  const checkStreamStatus = useCallback(async (usernames: Array<string>) => {
     if (usernames.length === 0) return {}
 
     try {
       const response = await fetch(
-        `/api/twitch/streams?usernames=${usernames.join(',')}`
+        `/api/twitch/streams?usernames=${usernames.join(',')}`,
       )
       if (!response.ok) return {}
-      const data = (await response.json()) as { live: string[] }
+      const data = (await response.json()) as { live: Array<string> }
       const status: StreamStatus = {}
       for (const username of usernames) {
         status[username.toLowerCase()] = data.live.includes(
-          username.toLowerCase()
+          username.toLowerCase(),
         )
       }
       return status
@@ -106,7 +133,7 @@ function WatchPage() {
 
     if (!selectedStreamer) {
       const firstLive = streamers.find(
-        (s) => streamStatus[s.twitchUsername.toLowerCase()]
+        (s) => streamStatus[s.twitchUsername.toLowerCase()],
       )
       if (firstLive) {
         setSelectedStreamer(firstLive.twitchUsername)
@@ -124,7 +151,7 @@ function WatchPage() {
       const nextLive = streamers.find(
         (s) =>
           s.twitchUsername.toLowerCase() !== selectedStreamer.toLowerCase() &&
-          streamStatus[s.twitchUsername.toLowerCase()]
+          streamStatus[s.twitchUsername.toLowerCase()],
       )
       if (nextLive) {
         setSelectedStreamer(nextLive.twitchUsername)
@@ -135,7 +162,8 @@ function WatchPage() {
   useEffect(() => {
     if (selectedStreamer && list) {
       const streamer = streamers?.find(
-        (s) => s.twitchUsername.toLowerCase() === selectedStreamer.toLowerCase()
+        (s) =>
+          s.twitchUsername.toLowerCase() === selectedStreamer.toLowerCase(),
       )
       const displayName = streamer?.displayName || selectedStreamer
       document.title = `${displayName} - ${list.name}`
@@ -249,19 +277,21 @@ function WatchPage() {
                   navigate({
                     to: '/watch/$listId',
                     params: { listId: selectedList._id },
+                    search: { streamer: undefined },
                   })
                 }
               }}
               items={allLists ?? []}
-              itemToStringValue={(l) => l.name}
+              isItemEqualToValue={(item, value) => item._id === value._id}
+              itemToStringLabel={(item) => item.name}
             >
               <ComboboxInput placeholder="Search lists..." className="w-full" />
               <ComboboxContent>
                 <ComboboxEmpty>No lists found.</ComboboxEmpty>
                 <ComboboxList>
-                  {(l) => (
-                    <ComboboxItem key={l._id} value={l}>
-                      {l.name}
+                  {(item) => (
+                    <ComboboxItem key={item._id} value={item}>
+                      {item.name}
                     </ComboboxItem>
                   )}
                 </ComboboxList>

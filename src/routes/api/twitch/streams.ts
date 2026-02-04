@@ -65,9 +65,9 @@ async function getTwitchAppToken(): Promise<string | null> {
 }
 
 async function checkStreams(
-  usernames: string[],
+  usernames: Array<string>,
   accessToken: string,
-): Promise<string[]> {
+): Promise<Array<string>> {
   const clientId = process.env.TWITCH_CLIENT_ID
   if (!clientId) return []
 

@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery } from 'convex/react'
-import { ArrowLeft, ChevronUp, ChevronDown, Trash2, Search } from 'lucide-react'
+import { ArrowLeft, ChevronDown, ChevronUp, Search, Trash2 } from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
@@ -20,7 +20,7 @@ interface TwitchUser {
 function ListDetailPage() {
   const { listId } = Route.useParams()
   const [searchQuery, setSearchQuery] = useState('')
-  const [searchResults, setSearchResults] = useState<TwitchUser[]>([])
+  const [searchResults, setSearchResults] = useState<Array<TwitchUser>>([])
   const [isSearching, setIsSearching] = useState(false)
   const [showResults, setShowResults] = useState(false)
   const searchRef = useRef<HTMLDivElement>(null)
@@ -47,10 +47,10 @@ function ListDetailPage() {
       setIsSearching(true)
       try {
         const response = await fetch(
-          `/api/twitch/search?q=${encodeURIComponent(searchQuery)}`
+          `/api/twitch/search?q=${encodeURIComponent(searchQuery)}`,
         )
         if (response.ok) {
-          const data = (await response.json()) as { users: TwitchUser[] }
+          const data = (await response.json()) as { users: Array<TwitchUser> }
           setSearchResults(data.users)
           setShowResults(true)
         }
@@ -137,7 +137,7 @@ function ListDetailPage() {
   }
 
   const existingUsernames = new Set(
-    streamers.map((s) => s.twitchUsername.toLowerCase())
+    streamers.map((s) => s.twitchUsername.toLowerCase()),
   )
 
   return (
@@ -176,7 +176,9 @@ function ListDetailPage() {
         {showResults && searchResults.length > 0 && (
           <div className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-900 border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-lg max-h-80 overflow-y-auto">
             {searchResults.map((user) => {
-              const alreadyAdded = existingUsernames.has(user.login.toLowerCase())
+              const alreadyAdded = existingUsernames.has(
+                user.login.toLowerCase(),
+              )
               return (
                 <button
                   key={user.id}
@@ -221,7 +223,9 @@ function ListDetailPage() {
       {streamers.length === 0 ? (
         <div className="text-center py-12 text-neutral-500">
           <p>No streamers in this list yet.</p>
-          <p className="text-sm mt-2">Search for streamers above to add them!</p>
+          <p className="text-sm mt-2">
+            Search for streamers above to add them!
+          </p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -277,6 +281,7 @@ function ListDetailPage() {
           <Link
             to="/watch/$listId"
             params={{ listId }}
+            search={{ streamer: undefined }}
             className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded transition-colors"
           >
             Watch List

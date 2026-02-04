@@ -66,7 +66,7 @@ interface TwitchUser {
 async function searchUsers(
   query: string,
   accessToken: string,
-): Promise<TwitchUser[]> {
+): Promise<Array<TwitchUser>> {
   const clientId = process.env.TWITCH_CLIENT_ID
   if (!clientId) return []
 
