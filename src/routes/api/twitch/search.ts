@@ -15,7 +15,10 @@ export const Route = createFileRoute('/api/twitch/search')({
         try {
           const accessToken = await getTwitchAppToken()
           if (!accessToken) {
-            return json({ error: 'Failed to get Twitch token' }, { status: 500 })
+            return json(
+              { error: 'Failed to get Twitch token' },
+              { status: 500 },
+            )
           }
 
           const users = await searchUsers(query, accessToken)
@@ -62,7 +65,7 @@ interface TwitchUser {
 
 async function searchUsers(
   query: string,
-  accessToken: string
+  accessToken: string,
 ): Promise<TwitchUser[]> {
   const clientId = process.env.TWITCH_CLIENT_ID
   if (!clientId) return []
@@ -74,7 +77,7 @@ async function searchUsers(
         Authorization: `Bearer ${accessToken}`,
         'Client-Id': clientId,
       },
-    }
+    },
   )
 
   if (!response.ok) return []

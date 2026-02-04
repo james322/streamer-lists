@@ -17,26 +17,60 @@ function ListsPage() {
   const [editingId, setEditingId] = useState<Id<'lists'> | null>(null)
   const [editingName, setEditingName] = useState('')
   const [isSyncing, setIsSyncing] = useState(false)
+  const [twitchAccountId, setTwitchAccountId] = useState<string | null>(null)
 
   const getOrCreateUser = useMutation(api.users.getOrCreateUser)
 
+  // Fetch the actual Twitch account ID when session is available
+  useEffect(() => {
+    const fetchTwitchAccount = async () => {
+      if (session?.user) {
+        try {
+          const accounts = await authClient.listAccounts()
+          const twitchAccount = accounts.data?.find(
+            (acc) => acc.providerId === 'twitch',
+          )
+          if (twitchAccount?.accountId) {
+            setTwitchAccountId(twitchAccount.accountId)
+          }
+        } catch (error) {
+          console.error('Failed to fetch accounts:', error)
+        }
+      }
+    }
+
+    fetchTwitchAccount()
+  }, [session])
+
+  // Query user by actual Twitch account ID
   const user = useQuery(
     api.users.getUserByTwitchId,
-    session?.user ? { twitchId: session.user.id } : 'skip',
+    twitchAccountId ? { twitchId: twitchAccountId } : 'skip',
   )
 
+  // Sync user to Convex when we have the Twitch account ID
   useEffect(() => {
-    if (session?.user && user === null && !isSyncing) {
-      setIsSyncing(true)
-      getOrCreateUser({
-        twitchId: session.user.id,
-        username: session.user.name,
-        displayName: session.user.name,
-        avatar: session.user.image ?? undefined,
-        email: session.user.email ?? undefined,
-      }).finally(() => setIsSyncing(false))
+    const syncUser = async () => {
+      if (session?.user && twitchAccountId && user === null && !isSyncing) {
+        setIsSyncing(true)
+        try {
+          await getOrCreateUser({
+            twitchId: twitchAccountId, // Actual Twitch account ID
+            username: session.user.name,
+            displayName: session.user.name,
+            avatar: session.user.image ?? undefined,
+            email: session.user.email ?? undefined,
+          })
+        } catch (error) {
+          console.error('Failed to sync user:', error)
+        } finally {
+          setIsSyncing(false)
+        }
+      }
     }
-  }, [session, user, isSyncing, getOrCreateUser])
+
+    syncUser()
+  }, [session, twitchAccountId, user, isSyncing, getOrCreateUser])
 
   const lists = useQuery(
     api.lists.getUserLists,
@@ -103,7 +137,7 @@ function ListsPage() {
         />
         <button
           onClick={handleCreateList}
-          disabled={!newListName.trim()}
+          disabled={!newListName.trim() || !user}
           className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded transition-colors"
         >
           <Plus size={18} />

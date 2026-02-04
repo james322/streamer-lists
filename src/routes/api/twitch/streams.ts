@@ -20,7 +20,10 @@ export const Route = createFileRoute('/api/twitch/streams')({
         try {
           const accessToken = await getTwitchAppToken()
           if (!accessToken) {
-            return json({ error: 'Failed to get Twitch token' }, { status: 500 })
+            return json(
+              { error: 'Failed to get Twitch token' },
+              { status: 500 },
+            )
           }
 
           const liveStreams = await checkStreams(usernameList, accessToken)
@@ -63,7 +66,7 @@ async function getTwitchAppToken(): Promise<string | null> {
 
 async function checkStreams(
   usernames: string[],
-  accessToken: string
+  accessToken: string,
 ): Promise<string[]> {
   const clientId = process.env.TWITCH_CLIENT_ID
   if (!clientId) return []
@@ -80,7 +83,7 @@ async function checkStreams(
         Authorization: `Bearer ${accessToken}`,
         'Client-Id': clientId,
       },
-    }
+    },
   )
 
   if (!response.ok) {
