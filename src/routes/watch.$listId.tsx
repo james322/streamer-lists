@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQuery } from 'convex/react'
 import { ArrowLeft, Circle } from 'lucide-react'
-import { cn } from '@/lib/utils'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
+import { cn } from '@/lib/utils'
 import { authClient } from '@/lib/auth-client'
 import {
   Combobox,
@@ -255,23 +255,20 @@ function WatchPage() {
           )}
         </div>
 
-        {/* Toggle button */}
-        <div className="hidden lg:flex items-center border-l">
-          <SidebarTrigger />
-        </div>
-
         {/* Shadcn Sidebar */}
-        <Sidebar side="right" variant="sidebar" collapsible="offcanvas">
+        <Sidebar side="right" variant="sidebar" collapsible="icon">
           <SidebarHeader>
             <div className="px-4 py-3">
-              <Link
-                to="/list/$listId"
-                params={{ listId }}
-                className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground text-sm mb-3"
-              >
-                <ArrowLeft size={14} />
-                Edit list
-              </Link>
+              <div className="flex items-center justify-between mb-3">
+                <SidebarTrigger />
+                <Link
+                  to="/list/$listId"
+                  params={{ listId }}
+                  className="text-muted-foreground hover:text-foreground text-sm"
+                >
+                  Edit list
+                </Link>
+              </div>
 
               <Combobox
                 value={list}
