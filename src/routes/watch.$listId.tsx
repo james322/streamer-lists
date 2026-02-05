@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQuery } from 'convex/react'
-import { ArrowLeft, Circle } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, Circle } from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
@@ -27,8 +27,9 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarRail,
-  SidebarTrigger,
+  useSidebar,
 } from '@/components/ui/sidebar'
+import { Button } from '@/components/ui/button'
 
 export const Route = createFileRoute('/watch/$listId')({
   component: WatchPage,
@@ -38,6 +39,25 @@ export const Route = createFileRoute('/watch/$listId')({
 })
 
 type StreamStatus = Record<string, boolean>
+
+function SidebarToggle() {
+  const { toggleSidebar, open } = useSidebar()
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={toggleSidebar}
+      className="shrink-0"
+    >
+      {open ? (
+        <ChevronRight className="size-4" />
+      ) : (
+        <ChevronLeft className="size-4" />
+      )}
+    </Button>
+  )
+}
 
 function WatchPage() {
   const { listId } = Route.useParams()
@@ -259,8 +279,13 @@ function WatchPage() {
         <Sidebar side="right" variant="sidebar" collapsible="icon">
           <SidebarHeader>
             <div className="px-4 py-3">
-              <div className="flex items-center justify-between mb-3">
-                <SidebarTrigger />
+              <SidebarToggle />
+            </div>
+          </SidebarHeader>
+
+          <SidebarContent className="group-data-[collapsible=icon]:hidden">
+            <div className="px-4 py-3">
+              <div className="flex items-center justify-end mb-3">
                 <Link
                   to="/list/$listId"
                   params={{ listId }}
@@ -307,9 +332,7 @@ function WatchPage() {
                 </p>
               )}
             </div>
-          </SidebarHeader>
 
-          <SidebarContent>
             <SidebarGroup>
               <SidebarGroupLabel>Streamers</SidebarGroupLabel>
               <SidebarGroupContent>
