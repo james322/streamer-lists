@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQuery } from 'convex/react'
 import { ArrowLeft, Circle } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
@@ -324,21 +325,28 @@ function WatchPage() {
                       streamer.twitchUsername.toLowerCase()
 
                     return (
-                      <SidebarMenuItem key={streamer._id}>
+                      <SidebarMenuItem
+                        key={streamer._id}
+                        className={
+                          isSelected ? 'py-4 bg-sidebar-accent rounded' : 'py-4'
+                        }
+                      >
                         <SidebarMenuButton
                           onClick={() =>
                             setSelectedStreamer(streamer.twitchUsername)
                           }
                           isActive={isSelected}
                         >
-                          <Circle
-                            size={10}
-                            className={
-                              isLive
-                                ? 'text-red-500 fill-red-500'
-                                : 'text-muted-foreground fill-muted-foreground'
-                            }
-                          />
+                          <span>
+                            <Circle
+                              className={cn([
+                                isLive
+                                  ? 'text-red-500 fill-red-500'
+                                  : 'text-muted-foreground fill-muted-foreground',
+                                'size-2',
+                              ])}
+                            />
+                          </span>
                           <div className="flex-1 min-w-0 text-left">
                             <p className="font-medium truncate">
                               {streamer.displayName || streamer.twitchUsername}
