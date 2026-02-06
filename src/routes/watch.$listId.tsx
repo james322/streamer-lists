@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQuery } from 'convex/react'
-import { ArrowLeft, ChevronLeft, ChevronRight, Circle } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowLeftFromLine,
+  ArrowRightFromLine,
+  Circle,
+} from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
@@ -51,9 +56,9 @@ function SidebarToggle() {
       className="shrink-0"
     >
       {open ? (
-        <ChevronRight className="size-4" />
+        <ArrowRightFromLine className="size-4" />
       ) : (
-        <ChevronLeft className="size-4" />
+        <ArrowLeftFromLine className="size-4" />
       )}
     </Button>
   )
@@ -278,23 +283,13 @@ function WatchPage() {
         {/* Shadcn Sidebar */}
         <Sidebar side="right" variant="sidebar" collapsible="icon">
           <SidebarHeader>
-            <div className="px-4 py-3">
+            <div className="py-3">
               <SidebarToggle />
             </div>
           </SidebarHeader>
 
           <SidebarContent className="group-data-[collapsible=icon]:hidden">
             <div className="px-4 py-3">
-              <div className="flex items-center justify-end mb-3">
-                <Link
-                  to="/list/$listId"
-                  params={{ listId }}
-                  className="text-muted-foreground hover:text-foreground text-sm"
-                >
-                  Edit list
-                </Link>
-              </div>
-
               <Combobox
                 value={list}
                 onValueChange={(selectedList) => {
@@ -325,6 +320,16 @@ function WatchPage() {
                   </ComboboxList>
                 </ComboboxContent>
               </Combobox>
+
+              <div className="flex items-center justify-end mt-2">
+                <Link
+                  to="/list/$listId"
+                  params={{ listId }}
+                  className="text-muted-foreground hover:text-foreground text-sm"
+                >
+                  Edit list
+                </Link>
+              </div>
 
               {isPolling && (
                 <p className="text-xs text-muted-foreground mt-1">
