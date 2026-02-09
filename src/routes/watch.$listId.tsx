@@ -73,10 +73,6 @@ function WatchPage() {
   const [isPolling, setIsPolling] = useState(false)
   const [twitchAccountId, setTwitchAccountId] = useState<string | null>(null)
 
-  const list = useQuery(api.lists.getList, {
-    listId: listId as Id<'lists'>,
-  })
-
   const streamers = useQuery(api.streamers.getListStreamers, {
     listId: listId as Id<'lists'>,
   })
@@ -106,6 +102,11 @@ function WatchPage() {
     api.users.getUserByTwitchId,
     twitchAccountId ? { twitchId: twitchAccountId } : 'skip',
   )
+
+  const list = useQuery(api.lists.getList, {
+    listId: listId as Id<'lists'>,
+    userId: user?._id,
+  })
 
   const allLists = useQuery(
     api.lists.getUserLists,

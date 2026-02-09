@@ -11,6 +11,7 @@ import {
 
 import { api } from '../../../convex/_generated/api'
 import type { Id } from '../../../convex/_generated/dataModel'
+import { authClient } from '@/lib/auth-client'
 import { Switch } from '@/components/ui/switch'
 import {
   Sidebar,
@@ -53,9 +54,38 @@ function SidebarToggle() {
 
 function MultiStreamPage() {
   const { listId } = Route.useParams()
+  const [twitchAccountId, setTwitchAccountId] = useState<string | null>(null)
+
+  // Fetch the actual Twitch account ID when session is available
+  useEffect(() => {
+    const fetchTwitchAccount = async () => {
+      const { data: session } = await authClient.getSession()
+      if (session?.user) {
+        try {
+          const accounts = await authClient.listAccounts()
+          const twitchAccount = accounts.data?.find(
+            (acc) => acc.providerId === 'twitch',
+          )
+          if (twitchAccount?.accountId) {
+            setTwitchAccountId(twitchAccount.accountId)
+          }
+        } catch (error) {
+          console.error('Failed to fetch accounts:', error)
+        }
+      }
+    }
+
+    fetchTwitchAccount()
+  }, [])
+
+  const user = useQuery(
+    api.users.getUserByTwitchId,
+    twitchAccountId ? { twitchId: twitchAccountId } : 'skip',
+  )
 
   const list = useQuery(api.lists.getList, {
     listId: listId as Id<'lists'>,
+    userId: user?._id,
   })
 
   const streamers = useQuery(api.streamers.getListStreamers, {

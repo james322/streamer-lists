@@ -13,6 +13,7 @@ export default defineSchema({
   lists: defineTable({
     userId: v.id('users'),
     name: v.string(),
+    isPrivate: v.boolean(),
   }).index('by_user', ['userId']),
 
   listStreamers: defineTable({
