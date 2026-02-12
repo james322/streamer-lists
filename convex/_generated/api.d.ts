@@ -8,21 +8,21 @@
  * @module
  */
 
-import type * as lists from "../lists.js";
-import type * as streamers from "../streamers.js";
-import type * as users from "../users.js";
+import type * as lists from '../lists.js'
+import type * as streamers from '../streamers.js'
+import type * as users from '../users.js'
 
 import type {
   ApiFromModules,
   FilterApi,
   FunctionReference,
-} from "convex/server";
+} from 'convex/server'
 
 declare const fullApi: ApiFromModules<{
-  lists: typeof lists;
-  streamers: typeof streamers;
-  users: typeof users;
-}>;
+  lists: typeof lists
+  streamers: typeof streamers
+  users: typeof users
+}>
 
 /**
  * A utility for referencing Convex functions in your app's public API.
@@ -34,8 +34,8 @@ declare const fullApi: ApiFromModules<{
  */
 export declare const api: FilterApi<
   typeof fullApi,
-  FunctionReference<any, "public">
->;
+  FunctionReference<any, 'public'>
+>
 
 /**
  * A utility for referencing Convex functions in your app's internal API.
@@ -47,7 +47,7 @@ export declare const api: FilterApi<
  */
 export declare const internal: FilterApi<
   typeof fullApi,
-  FunctionReference<any, "internal">
->;
+  FunctionReference<any, 'internal'>
+>
 
-export declare const components: {};
+export declare const components: {}

@@ -181,7 +181,7 @@ function MultiStreamPage() {
 
   return (
     <SidebarProvider defaultOpen={true}>
-      <div className="flex h-[calc(100vh-64px)] w-full">
+      <div className="flex h-[calc(100vh-64px)] w-full relative">
         {/* Main content area - Grid of streams */}
         <div className="flex-1 bg-black overflow-auto">
           {activeStreamers.length === 0 ? (
@@ -220,7 +220,14 @@ function MultiStreamPage() {
         </div>
 
         {/* Shadcn Sidebar */}
-        <Sidebar side="right" variant="sidebar" collapsible="icon">
+
+        <Sidebar
+          side="right"
+          variant="sidebar"
+          collapsible="icon"
+          topOffset={64}
+          className="z-30"
+        >
           <SidebarHeader>
             <div className="py-3">
               <SidebarToggle />

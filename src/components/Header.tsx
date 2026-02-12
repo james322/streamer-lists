@@ -9,7 +9,7 @@ export default function Header() {
   const { theme, toggleTheme } = useTheme()
 
   return (
-    <header className="p-4 flex items-center justify-between bg-gray-900 text-white border-b border-gray-800">
+    <header className="p-4 flex items-center justify-between bg-gray-900 text-white border-b border-gray-800 relative z-50">
       <div className="flex items-center gap-6">
         <Link to="/" className="flex items-center gap-2">
           <svg
