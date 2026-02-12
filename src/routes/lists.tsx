@@ -6,6 +6,7 @@ import { Edit2, List, Lock, Plus, Trash2 } from 'lucide-react'
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
 import { authClient } from '@/lib/auth-client'
+import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 
 export const Route = createFileRoute('/lists')({
@@ -162,10 +163,10 @@ function ListsPage() {
             disabled={isCreating}
             className="flex-1 px-4 py-2 rounded border border-neutral-300 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
           />
-          <button
+          <Button
             onClick={handleCreateList}
             disabled={!newListName.trim() || !user || isCreating}
-            className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded transition-colors min-w-[100px] justify-center"
+            className="min-w-[100px]"
           >
             {isCreating ? (
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -175,7 +176,7 @@ function ListsPage() {
                 Create
               </>
             )}
-          </button>
+          </Button>
         </div>
         <label className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400 cursor-pointer">
           <Checkbox
@@ -220,24 +221,26 @@ function ListsPage() {
                       />
                     </div>
                     <div className="flex items-center gap-2 pt-1">
-                      <button
+                      <Button
                         onClick={() => handleUpdateList(list._id)}
                         disabled={isUpdating}
-                        className="px-4 py-2 text-sm bg-purple-600 text-white rounded disabled:opacity-50 disabled:cursor-not-allowed min-w-[70px]  flex items-center justify-center"
+                        size="sm"
+                        className="min-w-[70px]"
                       >
                         {isUpdating ? (
                           <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
                         ) : (
                           'Save'
                         )}
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         onClick={() => setEditingId(null)}
                         disabled={isUpdating}
-                        className="px-4 py-2 text-sm text-neutral-500 hover:text-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed "
+                        variant="ghost"
+                        size="sm"
                       >
                         Cancel
-                      </button>
+                      </Button>
                     </div>
                   </div>
                   <label className="flex items-center gap-2 text-xs text-neutral-600 dark:text-neutral-400 cursor-pointer">
@@ -263,22 +266,26 @@ function ListsPage() {
                       <Lock size={14} className="text-neutral-400" />
                     )}
                   </Link>
-                  <button
+                  <Button
                     onClick={() => {
                       setEditingId(list._id)
                       setEditingName(list.name)
                       setEditingIsPrivate(list.isPrivate)
                     }}
-                    className="p-2 text-neutral-400 hover:text-neutral-600 transition-colors"
+                    variant="ghost"
+                    size="icon"
+                    className="text-neutral-400 hover:text-neutral-600"
                   >
                     <Edit2 size={16} />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => handleDeleteList(list._id)}
-                    className="p-2 text-neutral-400 hover:text-red-500 transition-colors"
+                    variant="ghost"
+                    size="icon"
+                    className="text-neutral-400 hover:text-red-500"
                   >
                     <Trash2 size={16} />
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
