@@ -291,46 +291,52 @@ function WatchPage() {
 
           <SidebarContent className="group-data-[collapsible=icon]:hidden">
             <div className="px-4 py-3">
-              <Combobox
-                value={list}
-                onValueChange={(selectedList) => {
-                  if (selectedList) {
-                    navigate({
-                      to: '/watch/$listId',
-                      params: { listId: selectedList._id },
-                      search: { streamer: undefined },
-                    })
-                  }
-                }}
-                items={allLists ?? []}
-                isItemEqualToValue={(item, value) => item._id === value._id}
-                itemToStringLabel={(item) => item.name}
-              >
-                <ComboboxInput
-                  placeholder="Search lists..."
-                  className="w-full"
-                />
-                <ComboboxContent>
-                  <ComboboxEmpty>No lists found.</ComboboxEmpty>
-                  <ComboboxList>
-                    {(item) => (
-                      <ComboboxItem key={item._id} value={item}>
-                        {item.name}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
-                </ComboboxContent>
-              </Combobox>
-
-              <div className="flex items-center justify-end mt-2">
-                <Link
-                  to="/list/$listId"
-                  params={{ listId }}
-                  className="text-muted-foreground hover:text-foreground text-sm"
+              {user?._id === list?.userId ? (
+                <Combobox
+                  value={list}
+                  onValueChange={(selectedList) => {
+                    if (selectedList) {
+                      navigate({
+                        to: '/watch/$listId',
+                        params: { listId: selectedList._id },
+                        search: { streamer: undefined },
+                      })
+                    }
+                  }}
+                  items={allLists ?? []}
+                  isItemEqualToValue={(item, value) => item._id === value._id}
+                  itemToStringLabel={(item) => item.name}
                 >
-                  Edit list
-                </Link>
-              </div>
+                  <ComboboxInput
+                    placeholder="Search lists..."
+                    className="w-full"
+                  />
+                  <ComboboxContent>
+                    <ComboboxEmpty>No lists found.</ComboboxEmpty>
+                    <ComboboxList>
+                      {(item) => (
+                        <ComboboxItem key={item._id} value={item}>
+                          {item.name}
+                        </ComboboxItem>
+                      )}
+                    </ComboboxList>
+                  </ComboboxContent>
+                </Combobox>
+              ) : (
+                <div className="font-medium text-lg">{list?.name}</div>
+              )}
+
+              {user?._id === list?.userId && (
+                <div className="flex items-center justify-end mt-2">
+                  <Link
+                    to="/list/$listId"
+                    params={{ listId }}
+                    className="text-muted-foreground hover:text-foreground text-sm"
+                  >
+                    Edit list
+                  </Link>
+                </div>
+              )}
 
               {isPolling && (
                 <p className="text-xs text-muted-foreground mt-1">

@@ -297,15 +297,17 @@ function MultiStreamPage() {
               </SidebarGroupContent>
             </SidebarGroup>
 
-            <div className="px-4 py-3 border-t mt-auto">
-              <Link
-                to="/list/$listId"
-                params={{ listId }}
-                className="text-muted-foreground hover:text-foreground text-sm"
-              >
-                Edit List
-              </Link>
-            </div>
+            {user?._id === list?.userId && (
+              <div className="px-4 py-3 border-t mt-auto">
+                <Link
+                  to="/list/$listId"
+                  params={{ listId }}
+                  className="text-muted-foreground hover:text-foreground text-sm"
+                >
+                  Edit List
+                </Link>
+              </div>
+            )}
           </SidebarContent>
 
           <SidebarRail />
