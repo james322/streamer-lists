@@ -104,6 +104,17 @@ function MultiStreamPage() {
     }
   }, [streamers])
 
+  // Update page title when list is loaded
+  useEffect(() => {
+    if (list) {
+      document.title = `${list.name} - Multi Stream`
+    }
+
+    return () => {
+      document.title = 'Streamer Lists'
+    }
+  }, [list])
+
   // Toggle streamer visibility
   const toggleStreamer = (username: string) => {
     setVisibleStreamers((prev) => {
