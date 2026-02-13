@@ -347,16 +347,17 @@ function WatchPage() {
                   Watch in group view
                 </Link>
               </div>
-
-              {isPolling && (
-                <p className="text-xs text-muted-foreground mt-1">
-                  Checking status...
-                </p>
-              )}
             </div>
 
             <SidebarGroup>
-              <SidebarGroupLabel>Streamers</SidebarGroupLabel>
+              <SidebarGroupLabel className="flex items-center justify-between">
+                <span>Streamers</span>
+                {isPolling && (
+                  <span className="text-xs text-muted-foreground">
+                    Checking status...
+                  </span>
+                )}
+              </SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {streamers.map((streamer) => {
