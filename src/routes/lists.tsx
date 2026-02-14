@@ -259,7 +259,7 @@ function ListsPage() {
                   <Link
                     to="/list/$listId"
                     params={{ listId: list._id }}
-                    className="flex-1 font-medium hover:text-purple-500 transition-colors flex items-center gap-2"
+                    className="flex-1 font-medium hover:text-primary transition-colors flex items-center gap-2"
                   >
                     {list.name}
                     {list.isPrivate && (
