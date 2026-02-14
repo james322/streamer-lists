@@ -8,9 +8,17 @@ import type { Id } from '../../convex/_generated/dataModel'
 import { authClient } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
 
 export const Route = createFileRoute('/lists')({
   component: ListsPage,
+  head: () => ({
+    meta: [
+      {
+        title: 'My lists',
+      },
+    ],
+  }),
 })
 
 function ListsPage() {
@@ -150,18 +158,18 @@ function ListsPage() {
 
   return (
     <div className="max-w-2xl mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-6">My Lists</h1>
+      <h1 className="text-2xl font-bold mb-6">My lists</h1>
 
       <div className="mb-8">
         <div className="flex gap-3 mb-3">
-          <input
+          <Input
             type="text"
             value={newListName}
             onChange={(e) => setNewListName(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleCreateList()}
             placeholder="New list name (e.g., Art Streams)"
             disabled={isCreating}
-            className="flex-1 px-4 py-2 rounded border border-neutral-300 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1"
           />
           <Button
             onClick={handleCreateList}
@@ -208,7 +216,7 @@ function ListsPage() {
                 <div className="flex flex-col space-y-2 w-full">
                   <div className="flex-1 flex items-center gap-3">
                     <div className="flex-1 flex flex-col gap-2">
-                      <input
+                      <Input
                         type="text"
                         value={editingName}
                         onChange={(e) => setEditingName(e.target.value)}
@@ -216,7 +224,7 @@ function ListsPage() {
                           e.key === 'Enter' && handleUpdateList(list._id)
                         }
                         disabled={isUpdating}
-                        className="w-full px-3 py-2 rounded border border-neutral-300 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full"
                         autoFocus
                       />
                     </div>
