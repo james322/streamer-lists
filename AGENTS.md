@@ -79,3 +79,16 @@ convex/
 - Keep components small and focused
 - Use TanStack Query (via `@convex-dev/react-query`) for Convex data
 - File-based routing with TanStack Router
+- **Page Titles**: Always use TanStack Router's head management for setting document titles. Example:
+  ```typescript
+  export const Route = createFileRoute('/lists')({
+    component: ListsPage,
+    head: () => ({
+      meta: [
+        {
+          title: 'My lists',
+        },
+      ],
+    }),
+  })
+  ```

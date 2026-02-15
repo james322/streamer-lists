@@ -41,6 +41,13 @@ export const Route = createFileRoute('/watch/$listId')({
   validateSearch: (search: Record<string, unknown>) => ({
     streamer: (search.streamer as string) || undefined,
   }),
+  head: () => ({
+    meta: [
+      {
+        title: 'Watch List',
+      },
+    ],
+  }),
 })
 
 type StreamStatus = Record<string, boolean>

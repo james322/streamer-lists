@@ -3,7 +3,16 @@ import { motion } from 'framer-motion'
 import { List, Radio, Sparkles, Users, Zap } from 'lucide-react'
 import { authClient } from '@/lib/auth-client'
 
-export const Route = createFileRoute('/')({ component: HomePage })
+export const Route = createFileRoute('/')({
+  component: HomePage,
+  head: () => ({
+    meta: [
+      {
+        title: 'Streamer Lists',
+      },
+    ],
+  }),
+})
 
 // Glitch text component for cyberpunk effect
 function GlitchText({ children }: { children: string }) {

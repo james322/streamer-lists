@@ -3,6 +3,13 @@ import { authClient } from '@/lib/auth-client'
 
 export const Route = createFileRoute('/login')({
   component: LoginPage,
+  head: () => ({
+    meta: [
+      {
+        title: 'Sign In',
+      },
+    ],
+  }),
 })
 
 function LoginPage() {

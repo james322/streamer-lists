@@ -1,14 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery } from 'convex/react'
-import {
-  ArrowLeft,
-  ChevronDown,
-  ChevronUp,
-  Lock,
-  Search,
-  Trash2,
-} from 'lucide-react'
+import { ArrowLeft, ChevronDown, ChevronUp, Search, Trash2 } from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
@@ -16,6 +9,13 @@ import { authClient } from '@/lib/auth-client'
 
 export const Route = createFileRoute('/list/$listId')({
   component: ListDetailPage,
+  head: () => ({
+    meta: [
+      {
+        title: 'View List',
+      },
+    ],
+  }),
 })
 
 interface TwitchUser {
