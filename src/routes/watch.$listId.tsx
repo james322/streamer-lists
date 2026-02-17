@@ -345,15 +345,17 @@ function WatchPage() {
                 </div>
               )}
 
-              <div className="flex items-center justify-end mt-2">
-                <Link
-                  to="/group/list/$listId"
-                  params={{ listId }}
-                  className="text-muted-foreground hover:text-foreground text-sm"
-                >
-                  Watch in group view
-                </Link>
-              </div>
+              {streamers.length > 1 && (
+                <div className="flex items-center justify-end mt-2">
+                  <Link
+                    to="/group/list/$listId"
+                    params={{ listId }}
+                    className="text-muted-foreground hover:text-foreground text-sm"
+                  >
+                    Watch in group view
+                  </Link>
+                </div>
+              )}
             </div>
 
             <SidebarGroup>
