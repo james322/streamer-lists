@@ -44,10 +44,15 @@ export const createList = mutation({
 export const updateList = mutation({
   args: {
     listId: v.id('lists'),
+    userId: v.id('users'),
     name: v.string(),
     isPrivate: v.boolean(),
   },
   handler: async (ctx, args) => {
+    const list = await ctx.db.get(args.listId)
+    if (!list || list.userId !== args.userId) {
+      throw new Error('Unauthorized: You can only update your own lists')
+    }
     await ctx.db.patch(args.listId, {
       name: args.name,
       isPrivate: args.isPrivate,
@@ -56,8 +61,13 @@ export const updateList = mutation({
 })
 
 export const deleteList = mutation({
-  args: { listId: v.id('lists') },
+  args: { listId: v.id('lists'), userId: v.id('users') },
   handler: async (ctx, args) => {
+    const list = await ctx.db.get(args.listId)
+    if (!list || list.userId !== args.userId) {
+      throw new Error('Unauthorized: You can only delete your own lists')
+    }
+
     const streamers = await ctx.db
       .query('listStreamers')
       .withIndex('by_list', (q) => q.eq('listId', args.listId))

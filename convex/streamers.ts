@@ -16,11 +16,20 @@ export const getListStreamers = query({
 export const addStreamer = mutation({
   args: {
     listId: v.id('lists'),
+    userId: v.id('users'),
     twitchUsername: v.string(),
     twitchId: v.optional(v.string()),
     displayName: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    // Verify user owns the list
+    const list = await ctx.db.get(args.listId)
+    if (!list || list.userId !== args.userId) {
+      throw new Error(
+        'Unauthorized: You can only add streamers to your own lists',
+      )
+    }
+
     const existing = await ctx.db
       .query('listStreamers')
       .withIndex('by_list', (q) => q.eq('listId', args.listId))
@@ -47,8 +56,21 @@ export const addStreamer = mutation({
 })
 
 export const removeStreamer = mutation({
-  args: { streamerId: v.id('listStreamers') },
+  args: { streamerId: v.id('listStreamers'), userId: v.id('users') },
   handler: async (ctx, args) => {
+    // Get the streamer and verify the list ownership
+    const streamer = await ctx.db.get(args.streamerId)
+    if (!streamer) {
+      throw new Error('Streamer not found')
+    }
+
+    const list = await ctx.db.get(streamer.listId)
+    if (!list || list.userId !== args.userId) {
+      throw new Error(
+        'Unauthorized: You can only remove streamers from your own lists',
+      )
+    }
+
     await ctx.db.delete(args.streamerId)
   },
 })
@@ -56,9 +78,18 @@ export const removeStreamer = mutation({
 export const reorderStreamers = mutation({
   args: {
     listId: v.id('lists'),
+    userId: v.id('users'),
     streamerIds: v.array(v.id('listStreamers')),
   },
   handler: async (ctx, args) => {
+    // Verify user owns the list
+    const list = await ctx.db.get(args.listId)
+    if (!list || list.userId !== args.userId) {
+      throw new Error(
+        'Unauthorized: You can only reorder streamers in your own lists',
+      )
+    }
+
     for (let i = 0; i < args.streamerIds.length; i++) {
       await ctx.db.patch(args.streamerIds[i], { order: i })
     }

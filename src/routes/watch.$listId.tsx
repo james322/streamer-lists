@@ -298,7 +298,7 @@ function WatchPage() {
 
           <SidebarContent className="group-data-[collapsible=icon]:hidden">
             <div className="px-4 py-3">
-              {user?._id === list?.userId ? (
+              {user?._id === list.userId ? (
                 <Combobox
                   value={list}
                   onValueChange={(selectedList) => {
@@ -330,10 +330,10 @@ function WatchPage() {
                   </ComboboxContent>
                 </Combobox>
               ) : (
-                <div className="font-medium text-lg">{list?.name}</div>
+                <div className="font-medium text-lg">{list.name}</div>
               )}
 
-              {user?._id === list?.userId && (
+              {user?._id === list.userId && (
                 <div className="flex items-center justify-end mt-2">
                   <Link
                     to="/list/$listId"

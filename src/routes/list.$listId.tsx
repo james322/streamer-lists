@@ -114,12 +114,14 @@ function ListDetailPage() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const handleSelectStreamer = async (user: TwitchUser) => {
+  const handleSelectStreamer = async (twitchUser: TwitchUser) => {
+    if (!user) return
     await addStreamer({
       listId: listId as Id<'lists'>,
-      twitchUsername: user.login,
-      twitchId: user.id,
-      displayName: user.display_name,
+      userId: user._id,
+      twitchUsername: twitchUser.login,
+      twitchId: twitchUser.id,
+      displayName: twitchUser.display_name,
     })
     setSearchQuery('')
     setSearchResults([])
@@ -127,29 +129,32 @@ function ListDetailPage() {
   }
 
   const handleRemoveStreamer = async (streamerId: Id<'listStreamers'>) => {
-    await removeStreamer({ streamerId })
+    if (!user) return
+    await removeStreamer({ streamerId, userId: user._id })
   }
 
   const handleMoveUp = async (index: number) => {
-    if (index === 0 || !streamers) return
+    if (index === 0 || !streamers || !user) return
     const newOrder = [...streamers]
     const temp = newOrder[index - 1]
     newOrder[index - 1] = newOrder[index]
     newOrder[index] = temp
     await reorderStreamers({
       listId: listId as Id<'lists'>,
+      userId: user._id,
       streamerIds: newOrder.map((s) => s._id),
     })
   }
 
   const handleMoveDown = async (index: number) => {
-    if (!streamers || index === streamers.length - 1) return
+    if (!streamers || index === streamers.length - 1 || !user) return
     const newOrder = [...streamers]
     const temp = newOrder[index + 1]
     newOrder[index + 1] = newOrder[index]
     newOrder[index] = temp
     await reorderStreamers({
       listId: listId as Id<'lists'>,
+      userId: user._id,
       streamerIds: newOrder.map((s) => s._id),
     })
   }

@@ -73,7 +73,7 @@ function ListsPage() {
             username: session.user.name,
             displayName: session.user.name,
             avatar: session.user.image ?? undefined,
-            email: session.user.email ?? undefined,
+            email: session.user.email,
           })
         } catch (error) {
           console.error('Failed to sync user:', error)
@@ -134,11 +134,12 @@ function ListsPage() {
   }
 
   const handleUpdateList = async (listId: Id<'lists'>) => {
-    if (!editingName.trim() || isUpdating) return
+    if (!editingName.trim() || isUpdating || !user) return
     setIsUpdating(true)
     try {
       await updateList({
         listId,
+        userId: user._id,
         name: editingName.trim(),
         isPrivate: editingIsPrivate,
       })
@@ -151,8 +152,9 @@ function ListsPage() {
   }
 
   const handleDeleteList = async (listId: Id<'lists'>) => {
+    if (!user) return
     if (confirm('Delete this list and all its streamers?')) {
-      await deleteList({ listId })
+      await deleteList({ listId, userId: user._id })
     }
   }
 

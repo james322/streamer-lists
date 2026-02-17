@@ -315,7 +315,7 @@ function MultiStreamPage() {
               </SidebarGroupContent>
             </SidebarGroup>
 
-            {user?._id === list?.userId && (
+            {user?._id === list.userId && (
               <div className="px-4 py-3 border-t mt-auto">
                 <Link
                   to="/list/$listId"

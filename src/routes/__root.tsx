@@ -47,6 +47,9 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  // Only show devtools in development
+  const showDevtools = process.env.NODE_ENV === 'development'
+
   return (
     <html lang="en">
       <head>
@@ -57,18 +60,20 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           <ConvexProvider>
             <Header />
             {children}
-            <TanStackDevtools
-              config={{
-                position: 'bottom-right',
-              }}
-              plugins={[
-                {
-                  name: 'Tanstack Router',
-                  render: <TanStackRouterDevtoolsPanel />,
-                },
-                TanStackQueryDevtools,
-              ]}
-            />
+            {showDevtools && (
+              <TanStackDevtools
+                config={{
+                  position: 'bottom-right',
+                }}
+                plugins={[
+                  {
+                    name: 'Tanstack Router',
+                    render: <TanStackRouterDevtoolsPanel />,
+                  },
+                  TanStackQueryDevtools,
+                ]}
+              />
+            )}
           </ConvexProvider>
         </ThemeProvider>
         <Scripts />
