@@ -13,6 +13,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ListsRouteImport } from './routes/lists'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as WatchListIdRouteImport } from './routes/watch.$listId'
+import { Route as VVersionRouteImport } from './routes/v.$version'
 import { Route as ListListIdRouteImport } from './routes/list.$listId'
 import { Route as GroupListListIdRouteImport } from './routes/group/list.$listId'
 import { Route as ApiTwitchStreamsRouteImport } from './routes/api/twitch/streams'
@@ -37,6 +38,11 @@ const IndexRoute = IndexRouteImport.update({
 const WatchListIdRoute = WatchListIdRouteImport.update({
   id: '/watch/$listId',
   path: '/watch/$listId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VVersionRoute = VVersionRouteImport.update({
+  id: '/v/$version',
+  path: '/v/$version',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ListListIdRoute = ListListIdRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/lists': typeof ListsRoute
   '/login': typeof LoginRoute
   '/list/$listId': typeof ListListIdRoute
+  '/v/$version': typeof VVersionRoute
   '/watch/$listId': typeof WatchListIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/twitch/search': typeof ApiTwitchSearchRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/lists': typeof ListsRoute
   '/login': typeof LoginRoute
   '/list/$listId': typeof ListListIdRoute
+  '/v/$version': typeof VVersionRoute
   '/watch/$listId': typeof WatchListIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/twitch/search': typeof ApiTwitchSearchRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/lists': typeof ListsRoute
   '/login': typeof LoginRoute
   '/list/$listId': typeof ListListIdRoute
+  '/v/$version': typeof VVersionRoute
   '/watch/$listId': typeof WatchListIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/twitch/search': typeof ApiTwitchSearchRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/lists'
     | '/login'
     | '/list/$listId'
+    | '/v/$version'
     | '/watch/$listId'
     | '/api/auth/$'
     | '/api/twitch/search'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/lists'
     | '/login'
     | '/list/$listId'
+    | '/v/$version'
     | '/watch/$listId'
     | '/api/auth/$'
     | '/api/twitch/search'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/lists'
     | '/login'
     | '/list/$listId'
+    | '/v/$version'
     | '/watch/$listId'
     | '/api/auth/$'
     | '/api/twitch/search'
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   ListsRoute: typeof ListsRoute
   LoginRoute: typeof LoginRoute
   ListListIdRoute: typeof ListListIdRoute
+  VVersionRoute: typeof VVersionRoute
   WatchListIdRoute: typeof WatchListIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiTwitchSearchRoute: typeof ApiTwitchSearchRoute
@@ -175,6 +188,13 @@ declare module '@tanstack/react-router' {
       path: '/watch/$listId'
       fullPath: '/watch/$listId'
       preLoaderRoute: typeof WatchListIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/v/$version': {
+      id: '/v/$version'
+      path: '/v/$version'
+      fullPath: '/v/$version'
+      preLoaderRoute: typeof VVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/list/$listId': {
@@ -220,6 +240,7 @@ const rootRouteChildren: RootRouteChildren = {
   ListsRoute: ListsRoute,
   LoginRoute: LoginRoute,
   ListListIdRoute: ListListIdRoute,
+  VVersionRoute: VVersionRoute,
   WatchListIdRoute: WatchListIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiTwitchSearchRoute: ApiTwitchSearchRoute,
