@@ -7,7 +7,6 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import Header from '../components/Header'
-import { ThemeProvider } from '../lib/use-theme'
 
 import ConvexProvider from '../integrations/convex/provider'
 
@@ -47,35 +46,32 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  // Only show devtools in development
   const showDevtools = process.env.NODE_ENV === 'development'
 
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <head>
         <HeadContent />
       </head>
       <body>
-        <ThemeProvider>
-          <ConvexProvider>
-            <Header />
-            {children}
-            {showDevtools && (
-              <TanStackDevtools
-                config={{
-                  position: 'bottom-right',
-                }}
-                plugins={[
-                  {
-                    name: 'Tanstack Router',
-                    render: <TanStackRouterDevtoolsPanel />,
-                  },
-                  TanStackQueryDevtools,
-                ]}
-              />
-            )}
-          </ConvexProvider>
-        </ThemeProvider>
+        <ConvexProvider>
+          <Header />
+          {children}
+          {showDevtools && (
+            <TanStackDevtools
+              config={{
+                position: 'bottom-right',
+              }}
+              plugins={[
+                {
+                  name: 'Tanstack Router',
+                  render: <TanStackRouterDevtoolsPanel />,
+                },
+                TanStackQueryDevtools,
+              ]}
+            />
+          )}
+        </ConvexProvider>
         <Scripts />
       </body>
     </html>
