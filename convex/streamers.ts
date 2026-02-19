@@ -13,6 +13,30 @@ export const getListStreamers = query({
   },
 })
 
+export const getAllUserStreamers = query({
+  args: { userId: v.id('users') },
+  handler: async (ctx, args) => {
+    const lists = await ctx.db
+      .query('lists')
+      .withIndex('by_user', (q) => q.eq('userId', args.userId))
+      .collect()
+
+    const listIds = lists.map((l) => l._id)
+
+    const allStreamers = await Promise.all(
+      listIds.map(async (listId) => {
+        const streamers = await ctx.db
+          .query('listStreamers')
+          .withIndex('by_list', (q) => q.eq('listId', listId))
+          .collect()
+        return streamers
+      }),
+    )
+
+    return allStreamers.flat()
+  },
+})
+
 export const addStreamer = mutation({
   args: {
     listId: v.id('lists'),

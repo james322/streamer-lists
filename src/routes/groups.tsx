@@ -1,0 +1,362 @@
+import { useEffect, useState } from 'react'
+import { createFileRoute } from '@tanstack/react-router'
+import { useQuery } from 'convex/react'
+import {
+  ArrowLeftFromLine,
+  ArrowRightFromLine,
+  LayoutGrid,
+  Users,
+} from 'lucide-react'
+
+import { api } from '../../convex/_generated/api'
+import type { Id } from '../../convex/_generated/dataModel'
+import { authClient } from '@/lib/auth-client'
+import { Switch } from '@/components/ui/switch'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarRail,
+  useSidebar,
+} from '@/components/ui/sidebar'
+import { Button } from '@/components/ui/button'
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+} from '@/components/ui/combobox'
+
+export const Route = createFileRoute('/groups')({
+  component: GroupsPage,
+  head: () => ({
+    meta: [{ title: 'Groups' }],
+  }),
+})
+
+function SidebarToggle() {
+  const { toggleSidebar, open } = useSidebar()
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={toggleSidebar}
+      className="shrink-0"
+    >
+      {open ? (
+        <ArrowRightFromLine className="size-4" />
+      ) : (
+        <ArrowLeftFromLine className="size-4" />
+      )}
+    </Button>
+  )
+}
+
+type StreamerWithList = {
+  _id: Id<'listStreamers'>
+  twitchUsername: string
+  displayName: string | undefined
+  listId: Id<'lists'>
+  listName: string
+}
+
+function GroupsPage() {
+  const [twitchAccountId, setTwitchAccountId] = useState<string | null>(null)
+  const [selectedListIds, setSelectedListIds] = useState<Array<Id<'lists'>>>([])
+  const [visibleStreamers, setVisibleStreamers] = useState<Set<string>>(
+    new Set(),
+  )
+
+  useEffect(() => {
+    const fetchTwitchAccount = async () => {
+      const { data: session } = await authClient.getSession()
+      if (session?.user) {
+        try {
+          const accounts = await authClient.listAccounts()
+          const twitchAccount = accounts.data?.find(
+            (acc) => acc.providerId === 'twitch',
+          )
+          if (twitchAccount?.accountId) {
+            setTwitchAccountId(twitchAccount.accountId)
+          }
+        } catch (error) {
+          console.error('Failed to fetch accounts:', error)
+        }
+      }
+    }
+
+    fetchTwitchAccount()
+  }, [])
+
+  const user = useQuery(
+    api.users.getUserByTwitchId,
+    twitchAccountId ? { twitchId: twitchAccountId } : 'skip',
+  )
+
+  const lists = useQuery(
+    api.lists.getUserLists,
+    user ? { userId: user._id } : 'skip',
+  )
+
+  const allStreamers = useQuery(
+    api.streamers.getAllUserStreamers,
+    user ? { userId: user._id } : 'skip',
+  )
+
+  const selectedLists =
+    lists?.filter((list) => selectedListIds.includes(list._id)) ?? []
+
+  const streamers: Array<StreamerWithList> =
+    allStreamers
+      ?.filter((s) => selectedListIds.includes(s.listId))
+      .map((s) => ({
+        _id: s._id,
+        twitchUsername: s.twitchUsername,
+        displayName: s.displayName,
+        listId: s.listId,
+        listName: lists?.find((l) => l._id === s.listId)?.name ?? '',
+      })) ?? []
+
+  useEffect(() => {
+    if (streamers.length > 0 && visibleStreamers.size === 0) {
+      setVisibleStreamers(new Set(streamers.map((s) => s.twitchUsername)))
+    }
+  }, [streamers.length])
+
+  useEffect(() => {
+    document.title = 'Groups - Streamer Lists'
+    return () => {
+      document.title = 'Streamer Lists'
+    }
+  }, [])
+
+  const toggleStreamer = (username: string) => {
+    setVisibleStreamers((prev) => {
+      const next = new Set(prev)
+      if (next.has(username)) {
+        next.delete(username)
+      } else {
+        next.add(username)
+      }
+      return next
+    })
+  }
+
+  const toggleAll = () => {
+    if (streamers.length === 0) return
+    if (visibleStreamers.size === streamers.length) {
+      setVisibleStreamers(new Set())
+    } else {
+      setVisibleStreamers(new Set(streamers.map((s) => s.twitchUsername)))
+    }
+  }
+
+  const activeStreamers = streamers.filter((s) =>
+    visibleStreamers.has(s.twitchUsername),
+  )
+
+  const getGridCols = (count: number) => {
+    if (count === 0) return 'grid-cols-1'
+    if (count === 1) return 'grid-cols-1'
+    if (count === 2) return 'grid-cols-2'
+    if (count <= 4) return 'grid-cols-2'
+    if (count <= 6) return 'grid-cols-3'
+    if (count <= 9) return 'grid-cols-3'
+    return 'grid-cols-4'
+  }
+
+  if (lists === undefined || allStreamers === undefined) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-purple-200 border-t-purple-600" />
+      </div>
+    )
+  }
+
+  return (
+    <SidebarProvider defaultOpen={true}>
+      <div className="flex h-[calc(100vh-64px)] w-full relative">
+        <div className="flex-1 bg-black overflow-auto">
+          {selectedListIds.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-full text-neutral-500">
+              <LayoutGrid className="w-16 h-16 mb-4 opacity-50" />
+              <p className="text-xl mb-2">No lists selected</p>
+              <p className="text-sm">
+                Select lists from the sidebar to view streamers
+              </p>
+            </div>
+          ) : activeStreamers.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-full text-neutral-500">
+              <LayoutGrid className="w-16 h-16 mb-4 opacity-50" />
+              <p className="text-xl mb-2">No streams selected</p>
+              <p className="text-sm">
+                Toggle streamers in the sidebar to view them
+              </p>
+            </div>
+          ) : (
+            <div
+              className={`grid ${getGridCols(activeStreamers.length)} gap-1 h-full auto-rows-fr`}
+            >
+              {activeStreamers.map((streamer) => (
+                <div
+                  key={streamer._id}
+                  className="relative bg-black min-h-[200px]"
+                >
+                  <iframe
+                    src={`https://player.twitch.tv/?channel=${streamer.twitchUsername}&parent=${window.location.hostname}&muted=true`}
+                    frameBorder="0"
+                    allowFullScreen
+                    scrolling="no"
+                    className="w-full h-full"
+                    title={streamer.twitchUsername}
+                  />
+                  <div className="absolute top-2 left-2 bg-black/70 px-2 py-1 rounded text-white text-sm font-medium">
+                    {streamer.displayName || streamer.twitchUsername}
+                    <span className="text-neutral-400 ml-2 text-xs">
+                      ({streamer.listName})
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <Sidebar
+          side="right"
+          variant="sidebar"
+          collapsible="icon"
+          className="z-30"
+        >
+          <SidebarHeader>
+            <div className="py-3">
+              <SidebarToggle />
+            </div>
+          </SidebarHeader>
+
+          <SidebarContent className="group-data-[collapsible=icon]:hidden">
+            <div className="px-4 py-3 border-b">
+              <h2 className="font-semibold text-lg mb-3">Select Lists</h2>
+              <Combobox
+                multiple
+                value={selectedLists}
+                onValueChange={(items) => {
+                  setSelectedListIds(items.map((item) => item._id))
+                }}
+                items={lists}
+                isItemEqualToValue={(item, value) => item._id === value._id}
+                itemToStringLabel={(item) => item.name}
+              >
+                <ComboboxChips>
+                  <ComboboxValue>
+                    {selectedLists.map((item) => (
+                      <ComboboxChip key={item._id}>{item.name}</ComboboxChip>
+                    ))}
+                  </ComboboxValue>
+                  <ComboboxChipsInput
+                    placeholder="Search lists..."
+                    className="w-full"
+                  />
+                </ComboboxChips>
+                <ComboboxContent>
+                  <ComboboxEmpty>No lists found.</ComboboxEmpty>
+                  <ComboboxList>
+                    {(item) => (
+                      <ComboboxItem key={item._id} value={item}>
+                        {item.name}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
+            </div>
+
+            {streamers.length > 0 && (
+              <>
+                <div className="px-4 py-3 border-b">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm text-muted-foreground">
+                      {activeStreamers.length}/{streamers.length} streams
+                    </span>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={toggleAll}
+                    className="w-full"
+                  >
+                    {visibleStreamers.size === streamers.length
+                      ? 'Hide All'
+                      : 'Show All'}
+                  </Button>
+                </div>
+
+                <SidebarGroup>
+                  <SidebarGroupLabel className="flex items-center gap-2">
+                    <Users className="w-4 h-4" />
+                    Streamers
+                  </SidebarGroupLabel>
+                  <SidebarGroupContent>
+                    <SidebarMenu>
+                      {streamers.map((streamer) => {
+                        const isVisible = visibleStreamers.has(
+                          streamer.twitchUsername,
+                        )
+
+                        return (
+                          <SidebarMenuItem key={streamer._id}>
+                            <SidebarMenuButton
+                              onClick={() =>
+                                toggleStreamer(streamer.twitchUsername)
+                              }
+                              isActive={isVisible}
+                              className="flex items-center gap-3"
+                            >
+                              <Switch
+                                checked={isVisible}
+                                onCheckedChange={() =>
+                                  toggleStreamer(streamer.twitchUsername)
+                                }
+                                onClick={(e: React.MouseEvent) =>
+                                  e.stopPropagation()
+                                }
+                              />
+                              <div className="flex-1 min-w-0 text-left">
+                                <p className="font-medium truncate">
+                                  {streamer.displayName ||
+                                    streamer.twitchUsername}
+                                </p>
+                                <p className="text-xs text-muted-foreground truncate">
+                                  {streamer.listName}
+                                </p>
+                              </div>
+                            </SidebarMenuButton>
+                          </SidebarMenuItem>
+                        )
+                      })}
+                    </SidebarMenu>
+                  </SidebarGroupContent>
+                </SidebarGroup>
+              </>
+            )}
+          </SidebarContent>
+
+          <SidebarRail />
+        </Sidebar>
+      </div>
+    </SidebarProvider>
+  )
+}
