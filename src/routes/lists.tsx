@@ -9,6 +9,12 @@ import { authClient } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 
 export const Route = createFileRoute('/lists')({
   component: ListsPage,
@@ -273,7 +279,14 @@ function ListsPage() {
                   >
                     {list.name}
                     {list.isPrivate && (
-                      <Lock size={14} className="text-neutral-400" />
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Lock size={14} className="text-neutral-400" />
+                          </TooltipTrigger>
+                          <TooltipContent>Private list</TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
                     )}
                   </Link>
                   <Link
