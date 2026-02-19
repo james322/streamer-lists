@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from 'convex/react'
 import {
@@ -130,11 +130,26 @@ function GroupsPage() {
         listName: lists?.find((l) => l._id === s.listId)?.name ?? '',
       })) ?? []
 
+  const prevSelectedListIdsRef = useRef<Array<Id<'lists'>>>([])
+
   useEffect(() => {
-    if (streamers.length > 0 && visibleStreamers.size === 0) {
-      setVisibleStreamers(new Set(streamers.map((s) => s.twitchUsername)))
+    const prevIds = prevSelectedListIdsRef.current
+    const newIds = selectedListIds.filter((id) => !prevIds.includes(id))
+
+    if (newIds.length > 0 && allStreamers) {
+      const newStreamers = allStreamers
+        .filter((s) => newIds.includes(s.listId))
+        .map((s) => s.twitchUsername)
+
+      setVisibleStreamers((prev) => {
+        const next = new Set(prev)
+        newStreamers.forEach((username) => next.add(username))
+        return next
+      })
     }
-  }, [streamers.length])
+
+    prevSelectedListIdsRef.current = selectedListIds
+  }, [selectedListIds, allStreamers])
 
   useEffect(() => {
     document.title = 'Groups - Streamer Lists'
