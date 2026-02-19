@@ -304,52 +304,66 @@ function GroupsPage() {
                   </Button>
                 </div>
 
-                <SidebarGroup>
-                  <SidebarGroupLabel className="flex items-center gap-2">
-                    <Users className="w-4 h-4" />
-                    Streamers
-                  </SidebarGroupLabel>
-                  <SidebarGroupContent>
-                    <SidebarMenu>
-                      {streamers.map((streamer) => {
-                        const isVisible = visibleStreamers.has(
-                          streamer.twitchUsername,
-                        )
+                {selectedLists.map((list) => {
+                  const listStreamers = streamers.filter(
+                    (s) => s.listId === list._id,
+                  )
+                  if (listStreamers.length === 0) return null
 
-                        return (
-                          <SidebarMenuItem key={streamer._id}>
-                            <SidebarMenuButton
-                              onClick={() =>
-                                toggleStreamer(streamer.twitchUsername)
-                              }
-                              isActive={isVisible}
-                              className="flex items-center gap-3"
-                            >
-                              <Switch
-                                checked={isVisible}
-                                onCheckedChange={() =>
-                                  toggleStreamer(streamer.twitchUsername)
-                                }
-                                onClick={(e: React.MouseEvent) =>
-                                  e.stopPropagation()
-                                }
-                              />
-                              <div className="flex-1 min-w-0 text-left">
-                                <p className="font-medium truncate">
-                                  {streamer.displayName ||
-                                    streamer.twitchUsername}
-                                </p>
-                                <p className="text-xs text-muted-foreground truncate">
-                                  {streamer.listName}
-                                </p>
-                              </div>
-                            </SidebarMenuButton>
-                          </SidebarMenuItem>
-                        )
-                      })}
-                    </SidebarMenu>
-                  </SidebarGroupContent>
-                </SidebarGroup>
+                  return (
+                    <SidebarGroup key={list._id}>
+                      <SidebarGroupLabel className="flex items-center gap-2">
+                        <Users className="w-4 h-4" />
+                        {list.name}
+                        <span className="text-xs text-muted-foreground ml-auto">
+                          {
+                            listStreamers.filter((s) =>
+                              visibleStreamers.has(s.twitchUsername),
+                            ).length
+                          }
+                          /{listStreamers.length}
+                        </span>
+                      </SidebarGroupLabel>
+                      <SidebarGroupContent>
+                        <SidebarMenu>
+                          {listStreamers.map((streamer) => {
+                            const isVisible = visibleStreamers.has(
+                              streamer.twitchUsername,
+                            )
+
+                            return (
+                              <SidebarMenuItem key={streamer._id}>
+                                <SidebarMenuButton
+                                  onClick={() =>
+                                    toggleStreamer(streamer.twitchUsername)
+                                  }
+                                  isActive={isVisible}
+                                  className="flex items-center gap-3"
+                                >
+                                  <Switch
+                                    checked={isVisible}
+                                    onCheckedChange={() =>
+                                      toggleStreamer(streamer.twitchUsername)
+                                    }
+                                    onClick={(e: React.MouseEvent) =>
+                                      e.stopPropagation()
+                                    }
+                                  />
+                                  <div className="flex-1 min-w-0 text-left">
+                                    <p className="font-medium truncate">
+                                      {streamer.displayName ||
+                                        streamer.twitchUsername}
+                                    </p>
+                                  </div>
+                                </SidebarMenuButton>
+                              </SidebarMenuItem>
+                            )
+                          })}
+                        </SidebarMenu>
+                      </SidebarGroupContent>
+                    </SidebarGroup>
+                  )
+                })}
               </>
             )}
           </SidebarContent>
