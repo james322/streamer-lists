@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery } from 'convex/react'
-import { Edit2, List, Lock, Plus, Trash2 } from 'lucide-react'
+import { Edit2, List, Lock, MonitorPlay, Plus, Trash2 } from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
@@ -275,6 +275,15 @@ function ListsPage() {
                     {list.isPrivate && (
                       <Lock size={14} className="text-neutral-400" />
                     )}
+                  </Link>
+                  <Link
+                    to="/watch/$listId"
+                    params={{ listId: list._id }}
+                    search={{ streamer: undefined }}
+                    className="p-2 text-neutral-400 hover:text-green-500 transition-colors"
+                    title="Watch"
+                  >
+                    <MonitorPlay size={18} />
                   </Link>
                   <Button
                     onClick={() => {
