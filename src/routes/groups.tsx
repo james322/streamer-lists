@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { useQuery } from 'convex/react'
+import { useMutation, useQuery } from 'convex/react'
 import {
   ArrowLeftFromLine,
   ArrowRightFromLine,
   LayoutGrid,
+  Plus,
+  Save,
+  Trash2,
   Users,
 } from 'lucide-react'
 
@@ -27,6 +30,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import {
   Combobox,
   ComboboxChip,
@@ -79,6 +83,9 @@ function GroupsPage() {
   const [visibleStreamers, setVisibleStreamers] = useState<Set<string>>(
     new Set(),
   )
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false)
+  const [groupName, setGroupName] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
     const fetchTwitchAccount = async () => {
@@ -115,6 +122,14 @@ function GroupsPage() {
     api.streamers.getAllUserStreamers,
     user ? { userId: user._id } : 'skip',
   )
+
+  const savedGroups = useQuery(
+    api.groups.getUserGroups,
+    user ? { userId: user._id } : 'skip',
+  )
+
+  const createGroup = useMutation(api.groups.createGroup)
+  const deleteGroup = useMutation(api.groups.deleteGroup)
 
   const selectedLists =
     lists?.filter((list) => selectedListIds.includes(list._id)) ?? []
@@ -182,6 +197,34 @@ function GroupsPage() {
   const activeStreamers = streamers.filter((s) =>
     visibleStreamers.has(s.twitchUsername),
   )
+
+  const handleSaveGroup = async () => {
+    if (!user || !groupName.trim() || selectedListIds.length === 0 || isSaving)
+      return
+    setIsSaving(true)
+    try {
+      await createGroup({
+        userId: user._id,
+        name: groupName.trim(),
+        listIds: selectedListIds,
+      })
+      setGroupName('')
+      setSaveDialogOpen(false)
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const handleLoadGroup = (listIds: Array<Id<'lists'>>) => {
+    setSelectedListIds(listIds)
+  }
+
+  const handleDeleteGroup = async (groupId: Id<'groups'>) => {
+    if (!user) return
+    if (confirm('Delete this saved group?')) {
+      await deleteGroup({ groupId, userId: user._id })
+    }
+  }
 
   const getGridCols = (count: number) => {
     if (count === 0) return 'grid-cols-1'
@@ -297,7 +340,86 @@ function GroupsPage() {
                   </ComboboxList>
                 </ComboboxContent>
               </Combobox>
+
+              {selectedListIds.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSaveDialogOpen(true)}
+                  className="w-full mt-3"
+                >
+                  <Save className="w-4 h-4 mr-2" />
+                  Save as Group
+                </Button>
+              )}
             </div>
+
+            {saveDialogOpen && (
+              <div className="px-4 py-3 border-b bg-muted/50">
+                <h3 className="font-medium mb-2">Save Group</h3>
+                <div className="flex gap-2">
+                  <Input
+                    type="text"
+                    value={groupName}
+                    onChange={(e) => setGroupName(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSaveGroup()}
+                    placeholder="Group name"
+                    disabled={isSaving}
+                    className="flex-1"
+                    autoFocus
+                  />
+                  <Button
+                    onClick={handleSaveGroup}
+                    disabled={!groupName.trim() || isSaving}
+                    size="sm"
+                  >
+                    Save
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      setSaveDialogOpen(false)
+                      setGroupName('')
+                    }}
+                    variant="ghost"
+                    size="sm"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {savedGroups && savedGroups.length > 0 && (
+              <SidebarGroup>
+                <SidebarGroupLabel>Saved Groups</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    {savedGroups.map((group) => (
+                      <SidebarMenuItem key={group._id}>
+                        <SidebarMenuButton
+                          onClick={() => handleLoadGroup(group.listIds)}
+                          className="flex items-center gap-2"
+                        >
+                          <Plus className="w-4 h-4" />
+                          <span className="flex-1 truncate">{group.name}</span>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6"
+                            onClick={(e: React.MouseEvent) => {
+                              e.stopPropagation()
+                              handleDeleteGroup(group._id)
+                            }}
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </Button>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            )}
 
             {streamers.length > 0 && (
               <>

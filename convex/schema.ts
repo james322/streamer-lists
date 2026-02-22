@@ -23,4 +23,10 @@ export default defineSchema({
     displayName: v.optional(v.string()),
     order: v.number(),
   }).index('by_list', ['listId']),
+
+  groups: defineTable({
+    userId: v.id('users'),
+    name: v.string(),
+    listIds: v.array(v.id('lists')),
+  }).index('by_user', ['userId']),
 })
