@@ -356,22 +356,23 @@ function GroupsPage() {
 
             {saveDialogOpen && (
               <div className="px-4 py-3 border-b bg-muted/50">
-                <h3 className="font-medium mb-2">Save Group</h3>
+                <h3 className="font-medium mb-3">Save Group</h3>
+                <Input
+                  type="text"
+                  value={groupName}
+                  onChange={(e) => setGroupName(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSaveGroup()}
+                  placeholder="Group name"
+                  disabled={isSaving}
+                  className="w-full mb-3"
+                  autoFocus
+                />
                 <div className="flex gap-2">
-                  <Input
-                    type="text"
-                    value={groupName}
-                    onChange={(e) => setGroupName(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSaveGroup()}
-                    placeholder="Group name"
-                    disabled={isSaving}
-                    className="flex-1"
-                    autoFocus
-                  />
                   <Button
                     onClick={handleSaveGroup}
                     disabled={!groupName.trim() || isSaving}
                     size="sm"
+                    className="flex-1"
                   >
                     Save
                   </Button>
@@ -382,6 +383,7 @@ function GroupsPage() {
                     }}
                     variant="ghost"
                     size="sm"
+                    className="flex-1"
                   >
                     Cancel
                   </Button>
