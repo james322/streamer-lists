@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute, useSearch } from '@tanstack/react-router'
 import { useQuery } from 'convex/react'
+import { toast } from 'sonner'
 import {
   ArrowLeft,
   ArrowLeftFromLine,
@@ -31,6 +32,9 @@ import { Button } from '@/components/ui/button'
 
 export const Route = createFileRoute('/multilist/$listId')({
   component: MultiStreamPage,
+  validateSearch: (search: Record<string, unknown>) => ({
+    saved: search.saved === true,
+  }),
   head: () => ({
     meta: [
       {
@@ -61,7 +65,15 @@ function SidebarToggle() {
 
 function MultiStreamPage() {
   const { listId } = Route.useParams()
+  const { saved } = useSearch({ from: '/multilist/$listId' })
   const [twitchAccountId, setTwitchAccountId] = useState<string | null>(null)
+
+  // Show toast when arriving from save action
+  useEffect(() => {
+    if (saved) {
+      toast.success('Streamers saved successfully!')
+    }
+  }, [saved])
 
   // Fetch the actual Twitch account ID when session is available
   useEffect(() => {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, createFileRoute, useSearch } from '@tanstack/react-router'
+import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router'
 import { useMutation, useQuery } from 'convex/react'
+import { toast } from 'sonner'
 import {
   ArrowLeftFromLine,
   ArrowRightFromLine,
@@ -68,6 +69,7 @@ function SidebarToggle() {
 
 function MultiStreamPage() {
   const { streamers: streamersParam } = useSearch({ from: '/multi' })
+  const navigate = useNavigate()
   const [visibleStreamers, setVisibleStreamers] = useState<Set<string>>(
     new Set(),
   )
@@ -77,6 +79,8 @@ function MultiStreamPage() {
     name: string
   } | null>(null)
   const [isSaving, setIsSaving] = useState(false)
+  const [showCreateForm, setShowCreateForm] = useState(false)
+  const [newListName, setNewListName] = useState('')
 
   useEffect(() => {
     const fetchTwitchAccount = async () => {
@@ -110,6 +114,7 @@ function MultiStreamPage() {
   )
 
   const addStreamer = useMutation(api.streamers.addStreamer)
+  const createList = useMutation(api.lists.createList)
 
   // Parse streamers from query param
   const streamers = streamersParam
@@ -178,7 +183,55 @@ function MultiStreamPage() {
         }
       }
       setSelectedList(null)
-      alert(`Streamers saved to ${selectedList.name}!`)
+      toast.success(`Streamers saved to ${selectedList.name}!`)
+      // Navigate to multilist page with saved param
+      navigate({
+        to: '/multilist/$listId',
+        params: { listId: selectedList._id },
+        search: { saved: true },
+      })
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  // Create new list and save streamers
+  const handleCreateListAndSave = async () => {
+    if (!user || !newListName.trim() || streamers.length === 0 || isSaving)
+      return
+    setIsSaving(true)
+    try {
+      // Create the new list
+      const listId = await createList({
+        userId: user._id,
+        name: newListName.trim(),
+        isPrivate: false,
+      })
+
+      // Add each streamer to the new list
+      for (const streamerUsername of streamers) {
+        try {
+          await addStreamer({
+            listId,
+            userId: user._id,
+            twitchUsername: streamerUsername,
+          })
+        } catch (error) {
+          console.log(`Failed to add ${streamerUsername}:`, error)
+        }
+      }
+
+      setNewListName('')
+      setShowCreateForm(false)
+      toast.success(
+        `Created list "${newListName.trim()}" with ${streamers.length} streamers!`,
+      )
+      // Navigate to multilist page with saved param
+      navigate({
+        to: '/multilist/$listId',
+        params: { listId },
+        search: { saved: true },
+      })
     } finally {
       setIsSaving(false)
     }
@@ -320,15 +373,53 @@ function MultiStreamPage() {
                     {isSaving ? 'Saving...' : 'Save Streamers'}
                   </Button>
                 )}
-                <div className="mt-2 text-xs text-center">
-                  <Link
-                    to="/lists"
-                    className="text-muted-foreground hover:text-foreground"
+                {!showCreateForm ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowCreateForm(true)}
+                    className="w-full mt-2 text-xs"
                   >
-                    <Plus className="w-3 h-3 inline mr-1" />
-                    Create new list
-                  </Link>
-                </div>
+                    <Plus className="w-3 h-3 mr-1" />
+                    Create new list & save
+                  </Button>
+                ) : (
+                  <div className="mt-2 space-y-2">
+                    <input
+                      type="text"
+                      value={newListName}
+                      onChange={(e) => setNewListName(e.target.value)}
+                      onKeyDown={(e) =>
+                        e.key === 'Enter' && handleCreateListAndSave()
+                      }
+                      placeholder="List name"
+                      className="w-full px-2 py-1 text-sm border rounded bg-background"
+                      autoFocus
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleCreateListAndSave}
+                        disabled={!newListName.trim() || isSaving}
+                        className="flex-1 text-xs"
+                      >
+                        {isSaving ? 'Creating...' : 'Create & Save'}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setShowCreateForm(false)
+                          setNewListName('')
+                        }}
+                        className="flex-1 text-xs"
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
