@@ -12,12 +12,26 @@ export const getUserGroups = query({
 })
 
 export const getGroup = query({
-  args: { groupId: v.id('groups'), userId: v.id('users') },
+  args: { groupId: v.id('groups'), userId: v.optional(v.id('users')) },
   handler: async (ctx, args) => {
     const group = await ctx.db.get(args.groupId)
-    if (!group || group.userId !== args.userId) {
+    if (!group) {
       return null
     }
+
+    // Get all lists in the group
+    const lists = await Promise.all(
+      group.listIds.map((listId) => ctx.db.get(listId)),
+    )
+
+    // Check if any list is private
+    const hasPrivateList = lists.some((list) => list?.isPrivate)
+
+    // If group has private lists, only the creator can view it
+    if (hasPrivateList && group.userId !== args.userId) {
+      return null
+    }
+
     return group
   },
 })

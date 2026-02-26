@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery } from 'convex/react'
 import {
   ArrowLeftFromLine,
@@ -43,7 +43,7 @@ import {
   ComboboxValue,
 } from '@/components/ui/combobox'
 
-export const Route = createFileRoute('/groups')({
+export const Route = createFileRoute('/groups/')({
   component: GroupsPage,
   head: () => ({
     meta: [{ title: 'Groups' }],
@@ -398,24 +398,33 @@ function GroupsPage() {
                   <SidebarMenu>
                     {savedGroups.map((group) => (
                       <SidebarMenuItem key={group._id}>
-                        <SidebarMenuButton
-                          onClick={() => handleLoadGroup(group.listIds)}
-                          className="flex items-center gap-2"
-                        >
-                          <Plus className="w-4 h-4" />
-                          <span className="flex-1 truncate">{group.name}</span>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-6 w-6"
-                            onClick={(e: React.MouseEvent) => {
-                              e.stopPropagation()
-                              handleDeleteGroup(group._id)
-                            }}
+                        <div className="flex justify-between">
+                          <SidebarMenuButton
+                            onClick={() => handleLoadGroup(group.listIds)}
+                            className="flex items-center gap-2"
                           >
-                            <Trash2 className="w-3 h-3" />
-                          </Button>
-                        </SidebarMenuButton>
+                            <span className="flex-1 truncate">
+                              {group.name}
+                            </span>
+                          </SidebarMenuButton>
+                          <div className="flex items-center gap-1 px-2">
+                            <Link
+                              to="/groups/$groupId"
+                              params={{ groupId: group._id }}
+                              className="text-xs text-muted-foreground hover:text-foreground"
+                            >
+                              View
+                            </Link>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={() => handleDeleteGroup(group._id)}
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
                       </SidebarMenuItem>
                     ))}
                   </SidebarMenu>

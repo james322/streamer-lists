@@ -11,10 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ListsRouteImport } from './routes/lists'
-import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as GroupsIndexRouteImport } from './routes/groups.index'
 import { Route as WatchListIdRouteImport } from './routes/watch.$listId'
 import { Route as ListListIdRouteImport } from './routes/list.$listId'
+import { Route as GroupsGroupIdRouteImport } from './routes/groups.$groupId'
 import { Route as GroupListListIdRouteImport } from './routes/group/list.$listId'
 import { Route as ApiTwitchStreamsRouteImport } from './routes/api/twitch/streams'
 import { Route as ApiTwitchSearchRouteImport } from './routes/api/twitch/search'
@@ -30,14 +31,14 @@ const ListsRoute = ListsRouteImport.update({
   path: '/lists',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GroupsRoute = GroupsRouteImport.update({
-  id: '/groups',
-  path: '/groups',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroupsIndexRoute = GroupsIndexRouteImport.update({
+  id: '/groups/',
+  path: '/groups/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WatchListIdRoute = WatchListIdRouteImport.update({
@@ -48,6 +49,11 @@ const WatchListIdRoute = WatchListIdRouteImport.update({
 const ListListIdRoute = ListListIdRouteImport.update({
   id: '/list/$listId',
   path: '/list/$listId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroupsGroupIdRoute = GroupsGroupIdRouteImport.update({
+  id: '/groups/$groupId',
+  path: '/groups/$groupId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GroupListListIdRoute = GroupListListIdRouteImport.update({
@@ -73,11 +79,12 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/groups': typeof GroupsRoute
   '/lists': typeof ListsRoute
   '/login': typeof LoginRoute
+  '/groups/$groupId': typeof GroupsGroupIdRoute
   '/list/$listId': typeof ListListIdRoute
   '/watch/$listId': typeof WatchListIdRoute
+  '/groups/': typeof GroupsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/twitch/search': typeof ApiTwitchSearchRoute
   '/api/twitch/streams': typeof ApiTwitchStreamsRoute
@@ -85,11 +92,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/groups': typeof GroupsRoute
   '/lists': typeof ListsRoute
   '/login': typeof LoginRoute
+  '/groups/$groupId': typeof GroupsGroupIdRoute
   '/list/$listId': typeof ListListIdRoute
   '/watch/$listId': typeof WatchListIdRoute
+  '/groups': typeof GroupsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/twitch/search': typeof ApiTwitchSearchRoute
   '/api/twitch/streams': typeof ApiTwitchStreamsRoute
@@ -98,11 +106,12 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/groups': typeof GroupsRoute
   '/lists': typeof ListsRoute
   '/login': typeof LoginRoute
+  '/groups/$groupId': typeof GroupsGroupIdRoute
   '/list/$listId': typeof ListListIdRoute
   '/watch/$listId': typeof WatchListIdRoute
+  '/groups/': typeof GroupsIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/twitch/search': typeof ApiTwitchSearchRoute
   '/api/twitch/streams': typeof ApiTwitchStreamsRoute
@@ -112,11 +121,12 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/groups'
     | '/lists'
     | '/login'
+    | '/groups/$groupId'
     | '/list/$listId'
     | '/watch/$listId'
+    | '/groups/'
     | '/api/auth/$'
     | '/api/twitch/search'
     | '/api/twitch/streams'
@@ -124,11 +134,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/groups'
     | '/lists'
     | '/login'
+    | '/groups/$groupId'
     | '/list/$listId'
     | '/watch/$listId'
+    | '/groups'
     | '/api/auth/$'
     | '/api/twitch/search'
     | '/api/twitch/streams'
@@ -136,11 +147,12 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/groups'
     | '/lists'
     | '/login'
+    | '/groups/$groupId'
     | '/list/$listId'
     | '/watch/$listId'
+    | '/groups/'
     | '/api/auth/$'
     | '/api/twitch/search'
     | '/api/twitch/streams'
@@ -149,11 +161,12 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  GroupsRoute: typeof GroupsRoute
   ListsRoute: typeof ListsRoute
   LoginRoute: typeof LoginRoute
+  GroupsGroupIdRoute: typeof GroupsGroupIdRoute
   ListListIdRoute: typeof ListListIdRoute
   WatchListIdRoute: typeof WatchListIdRoute
+  GroupsIndexRoute: typeof GroupsIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiTwitchSearchRoute: typeof ApiTwitchSearchRoute
   ApiTwitchStreamsRoute: typeof ApiTwitchStreamsRoute
@@ -176,18 +189,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ListsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/groups': {
-      id: '/groups'
-      path: '/groups'
-      fullPath: '/groups'
-      preLoaderRoute: typeof GroupsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/groups/': {
+      id: '/groups/'
+      path: '/groups'
+      fullPath: '/groups/'
+      preLoaderRoute: typeof GroupsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/watch/$listId': {
@@ -202,6 +215,13 @@ declare module '@tanstack/react-router' {
       path: '/list/$listId'
       fullPath: '/list/$listId'
       preLoaderRoute: typeof ListListIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/groups/$groupId': {
+      id: '/groups/$groupId'
+      path: '/groups/$groupId'
+      fullPath: '/groups/$groupId'
+      preLoaderRoute: typeof GroupsGroupIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/group/list/$listId': {
@@ -237,11 +257,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  GroupsRoute: GroupsRoute,
   ListsRoute: ListsRoute,
   LoginRoute: LoginRoute,
+  GroupsGroupIdRoute: GroupsGroupIdRoute,
   ListListIdRoute: ListListIdRoute,
   WatchListIdRoute: WatchListIdRoute,
+  GroupsIndexRoute: GroupsIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiTwitchSearchRoute: ApiTwitchSearchRoute,
   ApiTwitchStreamsRoute: ApiTwitchStreamsRoute,
