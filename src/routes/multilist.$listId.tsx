@@ -9,8 +9,8 @@ import {
   Users,
 } from 'lucide-react'
 
-import { api } from '../../../convex/_generated/api'
-import type { Id } from '../../../convex/_generated/dataModel'
+import { api } from '../../convex/_generated/api'
+import type { Id } from '../../convex/_generated/dataModel'
 import { authClient } from '@/lib/auth-client'
 import { Switch } from '@/components/ui/switch'
 import {
@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/sidebar'
 import { Button } from '@/components/ui/button'
 
-export const Route = createFileRoute('/multi/list/$listId')({
+export const Route = createFileRoute('/multilist/$listId')({
   component: MultiStreamPage,
   head: () => ({
     meta: [

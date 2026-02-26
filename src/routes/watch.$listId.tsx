@@ -348,7 +348,7 @@ function WatchPage() {
               {streamers.length > 1 && (
                 <div className="flex items-center justify-end mt-2">
                   <Link
-                    to="/multi/list/$listId"
+                    to="/multilist/$listId"
                     params={{ listId }}
                     className="text-muted-foreground hover:text-foreground text-sm"
                   >
