@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/sidebar'
 import { Button } from '@/components/ui/button'
 
-export const Route = createFileRoute('/group/list/$listId')({
+export const Route = createFileRoute('/multi/list/$listId')({
   component: MultiStreamPage,
   head: () => ({
     meta: [

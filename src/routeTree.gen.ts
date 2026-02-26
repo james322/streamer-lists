@@ -16,7 +16,7 @@ import { Route as GroupsIndexRouteImport } from './routes/groups.index'
 import { Route as WatchListIdRouteImport } from './routes/watch.$listId'
 import { Route as ListListIdRouteImport } from './routes/list.$listId'
 import { Route as GroupsGroupIdRouteImport } from './routes/groups.$groupId'
-import { Route as GroupListListIdRouteImport } from './routes/group/list.$listId'
+import { Route as MultiListListIdRouteImport } from './routes/multi/list.$listId'
 import { Route as ApiTwitchStreamsRouteImport } from './routes/api/twitch/streams'
 import { Route as ApiTwitchSearchRouteImport } from './routes/api/twitch/search'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -56,9 +56,9 @@ const GroupsGroupIdRoute = GroupsGroupIdRouteImport.update({
   path: '/groups/$groupId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GroupListListIdRoute = GroupListListIdRouteImport.update({
-  id: '/group/list/$listId',
-  path: '/group/list/$listId',
+const MultiListListIdRoute = MultiListListIdRouteImport.update({
+  id: '/multi/list/$listId',
+  path: '/multi/list/$listId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTwitchStreamsRoute = ApiTwitchStreamsRouteImport.update({
@@ -88,7 +88,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/twitch/search': typeof ApiTwitchSearchRoute
   '/api/twitch/streams': typeof ApiTwitchStreamsRoute
-  '/group/list/$listId': typeof GroupListListIdRoute
+  '/multi/list/$listId': typeof MultiListListIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -101,7 +101,7 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/twitch/search': typeof ApiTwitchSearchRoute
   '/api/twitch/streams': typeof ApiTwitchStreamsRoute
-  '/group/list/$listId': typeof GroupListListIdRoute
+  '/multi/list/$listId': typeof MultiListListIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -115,7 +115,7 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/twitch/search': typeof ApiTwitchSearchRoute
   '/api/twitch/streams': typeof ApiTwitchStreamsRoute
-  '/group/list/$listId': typeof GroupListListIdRoute
+  '/multi/list/$listId': typeof MultiListListIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -130,7 +130,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/twitch/search'
     | '/api/twitch/streams'
-    | '/group/list/$listId'
+    | '/multi/list/$listId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -143,7 +143,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/twitch/search'
     | '/api/twitch/streams'
-    | '/group/list/$listId'
+    | '/multi/list/$listId'
   id:
     | '__root__'
     | '/'
@@ -156,7 +156,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/twitch/search'
     | '/api/twitch/streams'
-    | '/group/list/$listId'
+    | '/multi/list/$listId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -170,7 +170,7 @@ export interface RootRouteChildren {
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiTwitchSearchRoute: typeof ApiTwitchSearchRoute
   ApiTwitchStreamsRoute: typeof ApiTwitchStreamsRoute
-  GroupListListIdRoute: typeof GroupListListIdRoute
+  MultiListListIdRoute: typeof MultiListListIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -224,11 +224,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GroupsGroupIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/group/list/$listId': {
-      id: '/group/list/$listId'
-      path: '/group/list/$listId'
-      fullPath: '/group/list/$listId'
-      preLoaderRoute: typeof GroupListListIdRouteImport
+    '/multi/list/$listId': {
+      id: '/multi/list/$listId'
+      path: '/multi/list/$listId'
+      fullPath: '/multi/list/$listId'
+      preLoaderRoute: typeof MultiListListIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/twitch/streams': {
@@ -266,7 +266,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiTwitchSearchRoute: ApiTwitchSearchRoute,
   ApiTwitchStreamsRoute: ApiTwitchStreamsRoute,
-  GroupListListIdRoute: GroupListListIdRoute,
+  MultiListListIdRoute: MultiListListIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
