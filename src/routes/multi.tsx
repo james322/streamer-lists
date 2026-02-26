@@ -223,10 +223,7 @@ function MultiStreamPage() {
 
       setNewListName('')
       setShowCreateForm(false)
-      toast.success(
-        `Created list "${newListName.trim()}" with ${streamers.length} streamers!`,
-      )
-      // Navigate to multilist page with saved param
+      // Navigate to multilist page with saved param (toast shown there)
       navigate({
         to: '/multilist/$listId',
         params: { listId },
@@ -393,7 +390,8 @@ function MultiStreamPage() {
                         e.key === 'Enter' && handleCreateListAndSave()
                       }
                       placeholder="List name"
-                      className="w-full px-2 py-1 text-sm border rounded bg-background"
+                      disabled={isSaving}
+                      className="w-full px-2 py-1 text-sm border rounded bg-background disabled:opacity-50"
                       autoFocus
                     />
                     <div className="flex gap-2">
@@ -413,6 +411,7 @@ function MultiStreamPage() {
                           setShowCreateForm(false)
                           setNewListName('')
                         }}
+                        disabled={isSaving}
                         className="flex-1 text-xs"
                       >
                         Cancel
