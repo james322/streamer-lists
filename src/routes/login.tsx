@@ -46,7 +46,15 @@ function LoginPage() {
           </div>
         </div>
         <button
-          onClick={() => authClient.signOut()}
+          onClick={() =>
+            authClient.signOut({
+              fetchOptions: {
+                onSuccess: () => {
+                  location.reload()
+                },
+              },
+            })
+          }
           className="px-6 py-2 text-sm font-medium border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors rounded"
         >
           Sign out

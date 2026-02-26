@@ -19,6 +19,41 @@ A web app where users sign in with Twitch, create lists of streamers, and watch 
 - `npm run check` - Format + lint
 - `npx convex dev` - Run Convex dev server (run alongside `npm run dev`)
 
+## Environment Variables
+
+The app requires these environment variables:
+
+### Local Development (`.env.local`)
+
+```
+# Convex URLs (get from dashboard.convex.dev)
+CONVEX_DEPLOYMENT=dev:your-project-name
+CONVEX_URL=https://your-project-name.convex.cloud
+VITE_CONVEX_URL=https://your-project-name.convex.cloud
+VITE_CONVEX_SITE_URL=https://your-project-name.convex.site
+
+# Better Auth
+BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_SECRET=your-secret-key (generate with: openssl rand -base64 32)
+SITE_URL=http://localhost:3000
+
+# Twitch OAuth (get from https://dev.twitch.tv/console)
+TWITCH_CLIENT_ID=your-twitch-client-id
+TWITCH_CLIENT_SECRET=your-twitch-client-secret
+VITE_TWITCH_CLIENT_ID=your-twitch-client-id
+```
+
+### Convex Deployment Environment Variables
+
+Set these on your Convex deployment:
+
+```bash
+npx convex env set BETTER_AUTH_SECRET=$(openssl rand -base64 32)
+npx convex env set SITE_URL https://your-production-url.com
+npx convex env set TWITCH_CLIENT_ID your-twitch-client-id
+npx convex env set TWITCH_CLIENT_SECRET your-twitch-client-secret
+```
+
 ## Project Structure
 
 ```

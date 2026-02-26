@@ -28,7 +28,15 @@ export default function AuthHeader() {
           <p className="text-sm font-medium truncate">{session.user.name}</p>
         </div>
         <button
-          onClick={() => authClient.signOut()}
+          onClick={() =>
+            authClient.signOut({
+              fetchOptions: {
+                onSuccess: () => {
+                  location.reload()
+                },
+              },
+            })
+          }
           className="text-sm text-gray-400 hover:text-white transition-colors"
         >
           Sign out
