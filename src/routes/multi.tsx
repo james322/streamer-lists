@@ -27,6 +27,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Switch } from '@/components/ui/switch'
 import {
   Combobox,
@@ -81,6 +82,7 @@ function MultiStreamPage() {
   const [isSaving, setIsSaving] = useState(false)
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [newListName, setNewListName] = useState('')
+  const [isPrivate, setIsPrivate] = useState(false)
 
   useEffect(() => {
     const fetchTwitchAccount = async () => {
@@ -205,7 +207,7 @@ function MultiStreamPage() {
       const listId = await createList({
         userId: user._id,
         name: newListName.trim(),
-        isPrivate: false,
+        isPrivate,
       })
 
       // Add each streamer to the new list
@@ -394,6 +396,16 @@ function MultiStreamPage() {
                       className="w-full px-2 py-1 text-sm border rounded bg-background disabled:opacity-50"
                       autoFocus
                     />
+                    <label className="flex items-center gap-2 text-sm text-neutral-400 cursor-pointer">
+                      <Checkbox
+                        checked={isPrivate}
+                        onCheckedChange={(checked) =>
+                          setIsPrivate(checked === true)
+                        }
+                        disabled={isSaving}
+                      />
+                      Make list private
+                    </label>
                     <div className="flex gap-2">
                       <Button
                         variant="outline"
@@ -410,6 +422,7 @@ function MultiStreamPage() {
                         onClick={() => {
                           setShowCreateForm(false)
                           setNewListName('')
+                          setIsPrivate(false)
                         }}
                         disabled={isSaving}
                         className="flex-1 text-xs"
