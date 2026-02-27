@@ -406,7 +406,9 @@ function WatchPage() {
                       <SidebarMenuItem
                         key={streamer._id}
                         className={
-                          isSelected ? 'py-4 bg-sidebar-accent rounded' : 'py-4'
+                          isSelected
+                            ? 'py-4 bg-sidebar-accent rounded'
+                            : 'py-4 hover:bg-sidebar-accent hover:rounded'
                         }
                       >
                         <SidebarMenuButton
