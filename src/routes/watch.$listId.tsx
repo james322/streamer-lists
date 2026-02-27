@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useQuery } from 'convex/react'
+import { useMutation, useQuery } from 'convex/react'
 import {
   ArrowLeft,
   ArrowLeftFromLine,
@@ -110,6 +110,8 @@ function WatchPage() {
     twitchAccountId ? { twitchId: twitchAccountId } : 'skip',
   )
 
+  const refreshUserAccessToken = useMutation(api.twitch.refreshUserAccessToken)
+
   const list = useQuery(api.lists.getList, {
     listId: listId as Id<'lists'>,
     userId: user?._id,
@@ -131,26 +133,50 @@ function WatchPage() {
     })
   }
 
-  const checkStreamStatus = useCallback(async (usernames: Array<string>) => {
-    if (usernames.length === 0) return {}
+  const checkStreamStatus = useCallback(
+    async (usernames: Array<string>) => {
+      if (usernames.length === 0) return {}
 
-    try {
-      const response = await fetch(
-        `/api/twitch/streams?usernames=${usernames.join(',')}`,
-      )
-      if (!response.ok) return {}
-      const data = (await response.json()) as { live: Array<string> }
-      const status: StreamStatus = {}
-      for (const username of usernames) {
-        status[username.toLowerCase()] = data.live.includes(
-          username.toLowerCase(),
-        )
+      const fetchWithRetry = async (): Promise<StreamStatus> => {
+        try {
+          const response = await fetch(
+            `/api/twitch/streams?usernames=${usernames.join(',')}`,
+          )
+
+          if (response.status === 401 && user?._id) {
+            await refreshUserAccessToken({ userId: user._id })
+            const retryResponse = await fetch(
+              `/api/twitch/streams?usernames=${usernames.join(',')}`,
+            )
+            if (!retryResponse.ok) return {}
+            const data = (await retryResponse.json()) as { live: Array<string> }
+            const status: StreamStatus = {}
+            for (const username of usernames) {
+              status[username.toLowerCase()] = data.live.includes(
+                username.toLowerCase(),
+              )
+            }
+            return status
+          }
+
+          if (!response.ok) return {}
+          const data = (await response.json()) as { live: Array<string> }
+          const status: StreamStatus = {}
+          for (const username of usernames) {
+            status[username.toLowerCase()] = data.live.includes(
+              username.toLowerCase(),
+            )
+          }
+          return status
+        } catch {
+          return {}
+        }
       }
-      return status
-    } catch {
-      return {}
-    }
-  }, [])
+
+      return fetchWithRetry()
+    },
+    [user, refreshUserAccessToken],
+  )
 
   useEffect(() => {
     if (!streamers || streamers.length === 0) return
