@@ -1,34 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { json } from '@tanstack/react-start'
 
-// Simple in-memory rate limiter
-const rateLimiter = new Map<string, { count: number; resetTime: number }>()
-const RATE_LIMIT = 30 // requests
-const RATE_WINDOW = 60 * 1000 // 1 minute in milliseconds
-const MAX_USERNAMES = 100 // Maximum number of usernames per request
+const MAX_USERNAMES = 100
 
 let cachedAppToken: { token: string; expiresAt: number } | null = null
-
-function checkRateLimit(clientId: string): boolean {
-  const now = Date.now()
-  const clientData = rateLimiter.get(clientId)
-
-  if (!clientData || now > clientData.resetTime) {
-    // Reset or create new entry
-    rateLimiter.set(clientId, {
-      count: 1,
-      resetTime: now + RATE_WINDOW,
-    })
-    return true
-  }
-
-  if (clientData.count >= RATE_LIMIT) {
-    return false
-  }
-
-  clientData.count++
-  return true
-}
 
 async function getTwitchAppToken(): Promise<string | null> {
   if (cachedAppToken && cachedAppToken.expiresAt > Date.now()) {
@@ -105,15 +80,6 @@ export const Route = createFileRoute('/api/twitch/streams')({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        // Rate limiting
-        const clientIp = request.headers.get('x-forwarded-for') || 'unknown'
-        if (!checkRateLimit(clientIp)) {
-          return json(
-            { error: 'Rate limit exceeded. Please try again later.' },
-            { status: 429 },
-          )
-        }
-
         const url = new URL(request.url)
         const usernames = url.searchParams.get('usernames')
 
@@ -123,7 +89,6 @@ export const Route = createFileRoute('/api/twitch/streams')({
 
         const usernameList = usernames.split(',').filter(Boolean)
 
-        // Input validation: limit number of usernames
         if (usernameList.length > MAX_USERNAMES) {
           return json(
             { error: `Too many usernames. Maximum allowed: ${MAX_USERNAMES}` },
@@ -131,7 +96,6 @@ export const Route = createFileRoute('/api/twitch/streams')({
           )
         }
 
-        // Input validation: validate username format
         const invalidUsernames = usernameList.filter(
           (username) => !/^[a-zA-Z0-9_]{1,25}$/.test(username),
         )

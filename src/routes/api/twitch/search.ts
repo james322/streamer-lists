@@ -1,34 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { json } from '@tanstack/react-start'
 
-// Simple in-memory rate limiter
-const rateLimiter = new Map<string, { count: number; resetTime: number }>()
-const RATE_LIMIT = 20 // requests per minute
-const RATE_WINDOW = 60 * 1000 // 1 minute in milliseconds
-const MAX_QUERY_LENGTH = 100 // Maximum query length
+const MAX_QUERY_LENGTH = 100
 
 let cachedAppToken: { token: string; expiresAt: number } | null = null
-
-function checkRateLimit(clientId: string): boolean {
-  const now = Date.now()
-  const clientData = rateLimiter.get(clientId)
-
-  if (!clientData || now > clientData.resetTime) {
-    // Reset or create new entry
-    rateLimiter.set(clientId, {
-      count: 1,
-      resetTime: now + RATE_WINDOW,
-    })
-    return true
-  }
-
-  if (clientData.count >= RATE_LIMIT) {
-    return false
-  }
-
-  clientData.count++
-  return true
-}
 
 async function getTwitchAppToken(): Promise<string | null> {
   if (cachedAppToken && cachedAppToken.expiresAt > Date.now()) {
@@ -113,15 +88,6 @@ export const Route = createFileRoute('/api/twitch/search')({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        // Rate limiting
-        const clientIp = request.headers.get('x-forwarded-for') || 'unknown'
-        if (!checkRateLimit(clientIp)) {
-          return json(
-            { error: 'Rate limit exceeded. Please try again later.' },
-            { status: 429 },
-          )
-        }
-
         const url = new URL(request.url)
         const query = url.searchParams.get('q')
 
@@ -129,7 +95,6 @@ export const Route = createFileRoute('/api/twitch/search')({
           return json({ users: [] })
         }
 
-        // Input validation: limit query length
         if (query.length > MAX_QUERY_LENGTH) {
           return json(
             { error: `Query too long. Maximum length: ${MAX_QUERY_LENGTH}` },
@@ -137,7 +102,6 @@ export const Route = createFileRoute('/api/twitch/search')({
           )
         }
 
-        // Input validation: sanitize query (allow alphanumeric, spaces, and hyphens)
         if (!/^[a-zA-Z0-9\s\-_]+$/.test(query)) {
           return json({ error: 'Invalid query format' }, { status: 400 })
         }
