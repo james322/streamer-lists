@@ -177,12 +177,17 @@ function MultiStreamPage() {
     try {
       // Add each streamer to the selected list
       for (const streamerUsername of streamers) {
+        // Get Twitch user info (optional - will fallback if API fails)
+        let twitchUser: { id: string; displayName: string } | null = null
         try {
-          // Get Twitch user info
-          const twitchUser = await getTwitchUserByUsername({
+          twitchUser = await getTwitchUserByUsername({
             username: streamerUsername,
           })
+        } catch {
+          // Continue without twitchId if API fails
+        }
 
+        try {
           await addStreamer({
             listId: selectedList._id,
             userId: user._id,
@@ -190,9 +195,8 @@ function MultiStreamPage() {
             twitchId: twitchUser?.id,
             displayName: twitchUser?.displayName || streamerUsername,
           })
-        } catch (error) {
+        } catch {
           // Streamer might already exist in list, continue
-          console.log(`Failed to add ${streamerUsername}:`, error)
         }
       }
       setSelectedList(null)
@@ -223,12 +227,17 @@ function MultiStreamPage() {
 
       // Add each streamer to the new list
       for (const streamerUsername of streamers) {
+        // Get Twitch user info (optional - will fallback if API fails)
+        let twitchUser: { id: string; displayName: string } | null = null
         try {
-          // Get Twitch user info
-          const twitchUser = await getTwitchUserByUsername({
+          twitchUser = await getTwitchUserByUsername({
             username: streamerUsername,
           })
+        } catch {
+          // Continue without twitchId if API fails
+        }
 
+        try {
           await addStreamer({
             listId,
             userId: user._id,
@@ -236,8 +245,8 @@ function MultiStreamPage() {
             twitchId: twitchUser?.id,
             displayName: twitchUser?.displayName || streamerUsername,
           })
-        } catch (error) {
-          console.log(`Failed to add ${streamerUsername}:`, error)
+        } catch {
+          // Streamer might already exist in list, continue
         }
       }
 
