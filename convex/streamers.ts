@@ -54,24 +54,31 @@ export const addStreamer = mutation({
       )
     }
 
+    // Check for duplicates using the new index
     const existing = await ctx.db
+      .query('listStreamers')
+      .withIndex('by_list_username', (q) =>
+        q
+          .eq('listId', args.listId)
+          .eq('twitchUsername', args.twitchUsername.toLowerCase()),
+      )
+      .first()
+
+    if (existing) {
+      return existing._id
+    }
+
+    // Get max order for new streamer
+    const allStreamers = await ctx.db
       .query('listStreamers')
       .withIndex('by_list', (q) => q.eq('listId', args.listId))
       .collect()
 
-    const alreadyExists = existing.find(
-      (s) =>
-        s.twitchUsername.toLowerCase() === args.twitchUsername.toLowerCase(),
-    )
-    if (alreadyExists) {
-      return alreadyExists._id
-    }
-
-    const maxOrder = existing.reduce((max, s) => Math.max(max, s.order), -1)
+    const maxOrder = allStreamers.reduce((max, s) => Math.max(max, s.order), -1)
 
     return await ctx.db.insert('listStreamers', {
       listId: args.listId,
-      twitchUsername: args.twitchUsername,
+      twitchUsername: args.twitchUsername.toLowerCase(),
       twitchId: args.twitchId,
       displayName: args.displayName,
       order: maxOrder + 1,

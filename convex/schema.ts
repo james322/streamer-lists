@@ -24,7 +24,9 @@ export default defineSchema({
     twitchId: v.optional(v.string()),
     displayName: v.optional(v.string()),
     order: v.number(),
-  }).index('by_list', ['listId']),
+  })
+    .index('by_list', ['listId'])
+    .index('by_list_username', ['listId', 'twitchUsername']),
 
   groups: defineTable({
     userId: v.id('users'),
