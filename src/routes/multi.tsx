@@ -110,6 +110,10 @@ function MultiStreamPage() {
     twitchAccountId ? { twitchId: twitchAccountId } : 'skip',
   )
 
+  const getTwitchUserByUsername = useMutation(
+    api.twitch.getTwitchUserByUsernameFromClient,
+  )
+
   const lists = useQuery(
     api.lists.getUserLists,
     user ? { userId: user._id } : 'skip',
@@ -174,10 +178,17 @@ function MultiStreamPage() {
       // Add each streamer to the selected list
       for (const streamerUsername of streamers) {
         try {
+          // Get Twitch user info
+          const twitchUser = await getTwitchUserByUsername({
+            username: streamerUsername,
+          })
+
           await addStreamer({
             listId: selectedList._id,
             userId: user._id,
-            twitchUsername: streamerUsername,
+            twitchUsername: streamerUsername.toLowerCase(),
+            twitchId: twitchUser?.id,
+            displayName: twitchUser?.displayName || streamerUsername,
           })
         } catch (error) {
           // Streamer might already exist in list, continue
@@ -213,10 +224,17 @@ function MultiStreamPage() {
       // Add each streamer to the new list
       for (const streamerUsername of streamers) {
         try {
+          // Get Twitch user info
+          const twitchUser = await getTwitchUserByUsername({
+            username: streamerUsername,
+          })
+
           await addStreamer({
             listId,
             userId: user._id,
-            twitchUsername: streamerUsername,
+            twitchUsername: streamerUsername.toLowerCase(),
+            twitchId: twitchUser?.id,
+            displayName: twitchUser?.displayName || streamerUsername,
           })
         } catch (error) {
           console.log(`Failed to add ${streamerUsername}:`, error)

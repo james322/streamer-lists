@@ -41,6 +41,84 @@ async function getAppToken(): Promise<string | null> {
   return data.access_token
 }
 
+export const getTwitchUserByUsername = query({
+  args: { username: v.string() },
+  handler: async (ctx, args) => {
+    const accessToken = await getAppToken()
+    if (!accessToken) return null
+
+    const clientId = process.env.TWITCH_CLIENT_ID
+    if (!clientId) return null
+
+    const response = await fetch(
+      `https://api.twitch.tv/helix/users?login=${encodeURIComponent(args.username)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Client-Id': clientId,
+        },
+      },
+    )
+
+    if (!response.ok) return null
+
+    const data = (await response.json()) as {
+      data: Array<{
+        id: string
+        login: string
+        display_name: string
+      }>
+    }
+
+    if (data.data.length === 0) return null
+
+    return {
+      id: data.data[0].id,
+      login: data.data[0].login,
+      displayName: data.data[0].display_name,
+    }
+  },
+})
+
+export const getTwitchUserByUsernameFromClient = mutation({
+  args: { username: v.string() },
+  handler: async (ctx, args) => {
+    const accessToken = await getAppToken()
+    if (!accessToken) return null
+
+    const clientId = process.env.TWITCH_CLIENT_ID
+    if (!clientId) return null
+
+    const response = await fetch(
+      `https://api.twitch.tv/helix/users?login=${encodeURIComponent(args.username)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Client-Id': clientId,
+        },
+      },
+    )
+
+    if (!response.ok) return null
+
+    const data = (await response.json()) as {
+      data: Array<{
+        id: string
+        login: string
+        display_name: string
+      }>
+    }
+
+    if (data.data.length === 0) return null
+
+    return {
+      id: data.data[0].id,
+      login: data.data[0].login,
+      displayName: data.data[0].display_name,
+    }
+  },
+})
+
 export const getLiveStreams = query({
   args: {
     usernames: v.array(v.string()),
@@ -55,14 +133,11 @@ export const getLiveStreams = query({
     if (!clientId) return []
 
     let accessToken: string | null = null
-    let needsRefresh = false
-    let userRefreshToken: string | null = null
 
     if (args.userId) {
       const user = await ctx.db.get(args.userId)
       if (user?.accessToken) {
         accessToken = user.accessToken
-        userRefreshToken = user.refreshToken ?? null
       }
     }
 
@@ -84,40 +159,8 @@ export const getLiveStreams = query({
       },
     )
 
-    if (response.status === 401) {
-      if (userRefreshToken) {
-        needsRefresh = true
-      } else {
-        accessToken = await getAppToken()
-        if (accessToken) {
-          const retryResponse = await fetch(
-            `https://api.twitch.tv/helix/streams?${args.usernames.map((u) => `user_login=${encodeURIComponent(u)}`).join('&')}`,
-            {
-              headers: {
-                Authorization: `Bearer ${accessToken}`,
-                'Client-Id': clientId,
-              },
-            },
-          )
-
-          if (retryResponse.ok) {
-            const data = (await retryResponse.json()) as {
-              data: Array<{ user_login: string }>
-            }
-            return {
-              streams: data.data.map((stream) =>
-                stream.user_login.toLowerCase(),
-              ),
-              needsRefresh: false,
-            }
-          }
-        }
-        return { streams: [], needsRefresh: true }
-      }
-    }
-
     if (!response.ok) {
-      return { streams: [], needsRefresh: false }
+      return { streams: [], needsRefresh: response.status === 401 }
     }
 
     const data = (await response.json()) as {
@@ -126,7 +169,7 @@ export const getLiveStreams = query({
 
     return {
       streams: data.data.map((stream) => stream.user_login.toLowerCase()),
-      needsRefresh,
+      needsRefresh: false,
     }
   },
 })
