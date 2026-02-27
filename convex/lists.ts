@@ -1,6 +1,6 @@
 import { v } from 'convex/values'
-import { mutation, query } from './_generated/server'
 import { Filter } from 'bad-words'
+import { mutation, query } from './_generated/server'
 
 const filter = new Filter()
 

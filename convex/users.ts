@@ -8,6 +8,8 @@ export const getOrCreateUser = mutation({
     displayName: v.string(),
     avatar: v.optional(v.string()),
     email: v.optional(v.string()),
+    accessToken: v.optional(v.string()),
+    refreshToken: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const existing = await ctx.db
@@ -21,6 +23,8 @@ export const getOrCreateUser = mutation({
         displayName: args.displayName,
         avatar: args.avatar,
         email: args.email,
+        ...(args.accessToken && { accessToken: args.accessToken }),
+        ...(args.refreshToken && { refreshToken: args.refreshToken }),
       })
       return existing._id
     }
@@ -36,5 +40,12 @@ export const getUserByTwitchId = query({
       .query('users')
       .withIndex('by_twitch_id', (q) => q.eq('twitchId', args.twitchId))
       .first()
+  },
+})
+
+export const getUser = query({
+  args: { userId: v.id('users') },
+  handler: async (ctx, args) => {
+    return await ctx.db.get(args.userId)
   },
 })

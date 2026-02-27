@@ -7,6 +7,8 @@ const RATE_LIMIT = 30 // requests
 const RATE_WINDOW = 60 * 1000 // 1 minute in milliseconds
 const MAX_USERNAMES = 100 // Maximum number of usernames per request
 
+let cachedAppToken: { token: string; expiresAt: number } | null = null
+
 function checkRateLimit(clientId: string): boolean {
   const now = Date.now()
   const clientData = rateLimiter.get(clientId)
@@ -26,6 +28,77 @@ function checkRateLimit(clientId: string): boolean {
 
   clientData.count++
   return true
+}
+
+async function getTwitchAppToken(): Promise<string | null> {
+  if (cachedAppToken && cachedAppToken.expiresAt > Date.now()) {
+    return cachedAppToken.token
+  }
+
+  const clientId = process.env.TWITCH_CLIENT_ID
+  const clientSecret = process.env.TWITCH_CLIENT_SECRET
+
+  if (!clientId || !clientSecret) {
+    console.error('Missing Twitch credentials')
+    return null
+  }
+
+  const response = await fetch('https://id.twitch.tv/oauth2/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: clientId,
+      client_secret: clientSecret,
+      grant_type: 'client_credentials',
+    }),
+  })
+
+  if (!response.ok) {
+    return null
+  }
+
+  const data = (await response.json()) as {
+    access_token: string
+    expires_in: number
+  }
+  cachedAppToken = {
+    token: data.access_token,
+    expiresAt: Date.now() + (data.expires_in - 60) * 1000,
+  }
+  return data.access_token
+}
+
+async function checkStreams(
+  usernames: Array<string>,
+  accessToken: string,
+): Promise<Array<string>> {
+  const clientId = process.env.TWITCH_CLIENT_ID
+  if (!clientId) return []
+
+  const params = new URLSearchParams()
+  for (const username of usernames) {
+    params.append('user_login', username)
+  }
+
+  const response = await fetch(
+    `https://api.twitch.tv/helix/streams?${params.toString()}`,
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Client-Id': clientId,
+      },
+    },
+  )
+
+  if (!response.ok) {
+    return []
+  }
+
+  const data = (await response.json()) as {
+    data: Array<{ user_login: string }>
+  }
+
+  return data.data.map((stream) => stream.user_login.toLowerCase())
 }
 
 export const Route = createFileRoute('/api/twitch/streams')({
@@ -89,63 +162,3 @@ export const Route = createFileRoute('/api/twitch/streams')({
     },
   },
 })
-
-async function getTwitchAppToken(): Promise<string | null> {
-  const clientId = process.env.TWITCH_CLIENT_ID
-  const clientSecret = process.env.TWITCH_CLIENT_SECRET
-
-  if (!clientId || !clientSecret) {
-    console.error('Missing Twitch credentials')
-    return null
-  }
-
-  const response = await fetch('https://id.twitch.tv/oauth2/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: clientId,
-      client_secret: clientSecret,
-      grant_type: 'client_credentials',
-    }),
-  })
-
-  if (!response.ok) {
-    return null
-  }
-
-  const data = (await response.json()) as { access_token: string }
-  return data.access_token
-}
-
-async function checkStreams(
-  usernames: Array<string>,
-  accessToken: string,
-): Promise<Array<string>> {
-  const clientId = process.env.TWITCH_CLIENT_ID
-  if (!clientId) return []
-
-  const params = new URLSearchParams()
-  for (const username of usernames) {
-    params.append('user_login', username)
-  }
-
-  const response = await fetch(
-    `https://api.twitch.tv/helix/streams?${params.toString()}`,
-    {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Client-Id': clientId,
-      },
-    },
-  )
-
-  if (!response.ok) {
-    return []
-  }
-
-  const data = (await response.json()) as {
-    data: Array<{ user_login: string }>
-  }
-
-  return data.data.map((stream) => stream.user_login.toLowerCase())
-}

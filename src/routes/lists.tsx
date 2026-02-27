@@ -38,10 +38,16 @@ function ListsPage() {
   const [isUpdating, setIsUpdating] = useState(false)
   const [isSyncing, setIsSyncing] = useState(false)
   const [twitchAccountId, setTwitchAccountId] = useState<string | null>(null)
+  const [twitchAccessToken, setTwitchAccessToken] = useState<string | null>(
+    null,
+  )
+  const [twitchRefreshToken, setTwitchRefreshToken] = useState<string | null>(
+    null,
+  )
 
   const getOrCreateUser = useMutation(api.users.getOrCreateUser)
 
-  // Fetch the actual Twitch account ID when session is available
+  // Fetch the actual Twitch account ID and tokens when session is available
   useEffect(() => {
     const fetchTwitchAccount = async () => {
       if (session?.user) {
@@ -52,6 +58,10 @@ function ListsPage() {
           )
           if (twitchAccount?.accountId) {
             setTwitchAccountId(twitchAccount.accountId)
+            // @ts-expect-error - accessToken is available on account
+            setTwitchAccessToken(twitchAccount.accessToken ?? null)
+            // @ts-expect-error - refreshToken is available on account
+            setTwitchRefreshToken(twitchAccount.refreshToken ?? null)
           }
         } catch (error) {
           console.error('Failed to fetch accounts:', error)
@@ -80,6 +90,8 @@ function ListsPage() {
             displayName: session.user.name,
             avatar: session.user.image ?? undefined,
             email: session.user.email,
+            accessToken: twitchAccessToken ?? undefined,
+            refreshToken: twitchRefreshToken ?? undefined,
           })
         } catch (error) {
           console.error('Failed to sync user:', error)
@@ -90,7 +102,15 @@ function ListsPage() {
     }
 
     syncUser()
-  }, [session, twitchAccountId, user, isSyncing, getOrCreateUser])
+  }, [
+    session,
+    twitchAccountId,
+    user,
+    isSyncing,
+    getOrCreateUser,
+    twitchAccessToken,
+    twitchRefreshToken,
+  ])
 
   const lists = useQuery(
     api.lists.getUserLists,

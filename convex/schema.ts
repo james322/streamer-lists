@@ -8,6 +8,8 @@ export default defineSchema({
     displayName: v.string(),
     avatar: v.optional(v.string()),
     email: v.optional(v.string()),
+    accessToken: v.optional(v.string()),
+    refreshToken: v.optional(v.string()),
   }).index('by_twitch_id', ['twitchId']),
 
   lists: defineTable({
