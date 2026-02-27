@@ -96,6 +96,15 @@ export const deleteList = mutation({
       await ctx.db.delete(streamer._id)
     }
 
+    // Clean up groups that reference this list
+    const allGroups = await ctx.db.query('groups').collect()
+    for (const group of allGroups) {
+      if (group.listIds.includes(args.listId)) {
+        const newListIds = group.listIds.filter((id) => id !== args.listId)
+        await ctx.db.patch(group._id, { listIds: newListIds })
+      }
+    }
+
     await ctx.db.delete(args.listId)
   },
 })

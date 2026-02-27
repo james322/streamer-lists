@@ -36,20 +36,26 @@ export const getGroup = query({
       return null
     }
 
-    // Get all lists in the group
-    const lists = await Promise.all(
+    // Filter out lists that no longer exist
+    const existingLists = await Promise.all(
       group.listIds.map((listId) => ctx.db.get(listId)),
     )
 
-    // Check if any list is private
-    const hasPrivateList = lists.some((list) => list?.isPrivate)
+    const validListIds = group.listIds.filter(
+      (_, index) => existingLists[index] !== null,
+    )
+
+    // Check if any remaining list is private
+    const hasPrivateList = existingLists
+      .filter((list): list is NonNullable<typeof list> => list !== null)
+      .some((list) => list.isPrivate)
 
     // If group has private lists, only the creator can view it
     if (hasPrivateList && group.userId !== args.userId) {
       return null
     }
 
-    return group
+    return { ...group, listIds: validListIds }
   },
 })
 
