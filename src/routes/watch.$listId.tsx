@@ -11,7 +11,7 @@ import {
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
 import { cn } from '@/lib/utils'
-import { authClient } from '@/lib/auth-client'
+import { useTwitchAccount } from '@/hooks/use-twitch-account'
 import {
   Combobox,
   ComboboxContent,
@@ -75,35 +75,13 @@ function WatchPage() {
   const { listId } = Route.useParams()
   const { streamer: streamerParam } = Route.useSearch()
   const navigate = useNavigate()
-  const { data: session } = authClient.useSession()
+  const { twitchAccountId } = useTwitchAccount()
   const [streamStatus, setStreamStatus] = useState<StreamStatus>({})
   const [isPolling, setIsPolling] = useState(false)
-  const [twitchAccountId, setTwitchAccountId] = useState<string | null>(null)
 
   const streamers = useQuery(api.streamers.getListStreamers, {
     listId: listId as Id<'lists'>,
   })
-
-  // Fetch the actual Twitch account ID when session is available
-  useEffect(() => {
-    const fetchTwitchAccount = async () => {
-      if (session?.user) {
-        try {
-          const accounts = await authClient.listAccounts()
-          const twitchAccount = accounts.data?.find(
-            (acc) => acc.providerId === 'twitch',
-          )
-          if (twitchAccount?.accountId) {
-            setTwitchAccountId(twitchAccount.accountId)
-          }
-        } catch (error) {
-          console.error('Failed to fetch accounts:', error)
-        }
-      }
-    }
-
-    fetchTwitchAccount()
-  }, [session])
 
   const user = useQuery(
     api.users.getUserByTwitchId,

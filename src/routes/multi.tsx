@@ -37,7 +37,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from '@/components/ui/combobox'
-import { authClient } from '@/lib/auth-client'
+import { useTwitchAccount } from '@/hooks/use-twitch-account'
 
 export const Route = createFileRoute('/multi')({
   component: MultiStreamPage,
@@ -74,7 +74,7 @@ function MultiStreamPage() {
   const [visibleStreamers, setVisibleStreamers] = useState<Set<string>>(
     new Set(),
   )
-  const [twitchAccountId, setTwitchAccountId] = useState<string | null>(null)
+  const { twitchAccountId } = useTwitchAccount()
   const [selectedList, setSelectedList] = useState<{
     _id: Id<'lists'>
     name: string
@@ -83,27 +83,6 @@ function MultiStreamPage() {
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [newListName, setNewListName] = useState('')
   const [isPrivate, setIsPrivate] = useState(false)
-
-  useEffect(() => {
-    const fetchTwitchAccount = async () => {
-      const { data: session } = await authClient.getSession()
-      if (session?.user) {
-        try {
-          const accounts = await authClient.listAccounts()
-          const twitchAccount = accounts.data?.find(
-            (acc) => acc.providerId === 'twitch',
-          )
-          if (twitchAccount?.accountId) {
-            setTwitchAccountId(twitchAccount.accountId)
-          }
-        } catch (error) {
-          console.error('Failed to fetch accounts:', error)
-        }
-      }
-    }
-
-    fetchTwitchAccount()
-  }, [])
 
   const user = useQuery(
     api.users.getUserByTwitchId,

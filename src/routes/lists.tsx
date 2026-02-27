@@ -6,6 +6,7 @@ import { Edit2, List, Lock, MonitorPlay, Plus, Trash2 } from 'lucide-react'
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
 import { authClient } from '@/lib/auth-client'
+import { useTwitchAccount } from '@/hooks/use-twitch-account'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -29,6 +30,8 @@ export const Route = createFileRoute('/lists')({
 
 function ListsPage() {
   const { data: session, isPending: authPending } = authClient.useSession()
+  const { twitchAccountId, twitchAccessToken, twitchRefreshToken } =
+    useTwitchAccount()
   const [newListName, setNewListName] = useState('')
   const [newListIsPrivate, setNewListIsPrivate] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
@@ -37,40 +40,8 @@ function ListsPage() {
   const [editingIsPrivate, setEditingIsPrivate] = useState(false)
   const [isUpdating, setIsUpdating] = useState(false)
   const [isSyncing, setIsSyncing] = useState(false)
-  const [twitchAccountId, setTwitchAccountId] = useState<string | null>(null)
-  const [twitchAccessToken, setTwitchAccessToken] = useState<string | null>(
-    null,
-  )
-  const [twitchRefreshToken, setTwitchRefreshToken] = useState<string | null>(
-    null,
-  )
 
   const getOrCreateUser = useMutation(api.users.getOrCreateUser)
-
-  // Fetch the actual Twitch account ID and tokens when session is available
-  useEffect(() => {
-    const fetchTwitchAccount = async () => {
-      if (session?.user) {
-        try {
-          const accounts = await authClient.listAccounts()
-          const twitchAccount = accounts.data?.find(
-            (acc) => acc.providerId === 'twitch',
-          )
-          if (twitchAccount?.accountId) {
-            setTwitchAccountId(twitchAccount.accountId)
-            // @ts-expect-error - accessToken is available on account
-            setTwitchAccessToken(twitchAccount.accessToken ?? null)
-            // @ts-expect-error - refreshToken is available on account
-            setTwitchRefreshToken(twitchAccount.refreshToken ?? null)
-          }
-        } catch (error) {
-          console.error('Failed to fetch accounts:', error)
-        }
-      }
-    }
-
-    fetchTwitchAccount()
-  }, [session])
 
   // Query user by actual Twitch account ID
   const user = useQuery(

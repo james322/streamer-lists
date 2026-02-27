@@ -5,7 +5,7 @@ import { ArrowLeft, ChevronDown, ChevronUp, Search, Trash2 } from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
-import { authClient } from '@/lib/auth-client'
+import { useTwitchAccount } from '@/hooks/use-twitch-account'
 
 export const Route = createFileRoute('/list/$listId')({
   component: ListDetailPage,
@@ -32,29 +32,7 @@ function ListDetailPage() {
   const [isSearching, setIsSearching] = useState(false)
   const [showResults, setShowResults] = useState(false)
   const searchRef = useRef<HTMLDivElement>(null)
-  const [twitchAccountId, setTwitchAccountId] = useState<string | null>(null)
-
-  // Fetch the actual Twitch account ID when session is available
-  useEffect(() => {
-    const fetchTwitchAccount = async () => {
-      const { data: session } = await authClient.getSession()
-      if (session?.user) {
-        try {
-          const accounts = await authClient.listAccounts()
-          const twitchAccount = accounts.data?.find(
-            (acc) => acc.providerId === 'twitch',
-          )
-          if (twitchAccount?.accountId) {
-            setTwitchAccountId(twitchAccount.accountId)
-          }
-        } catch (error) {
-          console.error('Failed to fetch accounts:', error)
-        }
-      }
-    }
-
-    fetchTwitchAccount()
-  }, [])
+  const { twitchAccountId } = useTwitchAccount()
 
   const user = useQuery(
     api.users.getUserByTwitchId,
