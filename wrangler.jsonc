@@ -4,8 +4,12 @@
   "compatibility_date": "2025-09-02",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
+  "observability": {
+    "enabled": false,
+  },
   "routes": [
     {
+      "zone_name": "jamesbrown.dev",
       "pattern": "sl.jamesbrown.dev",
       "custom_domain": true,
     },
@@ -20,5 +24,8 @@
     "VITE_CONVEX_SITE_URL": "https://beloved-turtle-984.convex.site",
     "VITE_CONVEX_URL": "https://beloved-turtle-984.convex.cloud",
     "VITE_TWITCH_CLIENT_ID": "1iw8y0514l7qs544r899wxqbht55e7",
+    "VITE_SENTRY_DSN": "https://c54b3c0655b04f7c5b83fbeb1e2ada4c@o4508434720489472.ingest.us.sentry.io/4510981656477696",
+    "SENTRY_ORG": "acuestick-labs",
+    "SENTRY_PROJECT": "streamer-lists",
   },
 }
