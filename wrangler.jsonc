@@ -10,4 +10,15 @@
       "custom_domain": true,
     },
   ],
+  "workers_dev": true,
+  "preview_urls": true,
+  "vars": {
+    "BETTER_AUTH_URL": "sl.jamesbrown.dev",
+    "CONVEX_URL": "https://beloved-turtle-984.convex.cloud",
+    "SITE_URL": "sl.jamesbrown.dev",
+    "TWITCH_CLIENT_ID": "1iw8y0514l7qs544r899wxqbht55e7",
+    "VITE_CONVEX_SITE_URL": "https://beloved-turtle-984.convex.site",
+    "VITE_CONVEX_URL": "https://beloved-turtle-984.convex.cloud",
+    "VITE_TWITCH_CLIENT_ID": "1iw8y0514l7qs544r899wxqbht55e7",
+  },
 }
