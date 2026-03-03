@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { useMutation, useQuery } from 'convex/react'
+import {
+  AuthLoading,
+  Authenticated,
+  Unauthenticated,
+  useMutation,
+  useQuery,
+} from 'convex/react'
 import { Edit2, List, Lock, MonitorPlay, Plus, Trash2 } from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
@@ -28,8 +34,8 @@ export const Route = createFileRoute('/lists')({
   }),
 })
 
-function ListsPage() {
-  const { data: session, isPending: authPending } = authClient.useSession()
+function AuthenticatedListsContent() {
+  const { data: session } = authClient.useSession()
   const { twitchAccountId, twitchAccessToken, twitchRefreshToken } =
     useTwitchAccount()
   const [newListName, setNewListName] = useState('')
@@ -91,28 +97,6 @@ function ListsPage() {
   const createList = useMutation(api.lists.createList)
   const updateList = useMutation(api.lists.updateList)
   const deleteList = useMutation(api.lists.deleteList)
-
-  if (authPending) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-purple-200 border-t-purple-600" />
-      </div>
-    )
-  }
-
-  if (!session?.user) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <p className="text-neutral-500">Sign in to view your lists</p>
-        <Link
-          to="/login"
-          className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded transition-colors"
-        >
-          Sign in with Twitch
-        </Link>
-      </div>
-    )
-  }
 
   const handleCreateList = async () => {
     if (!newListName.trim() || !user || isCreating) return
@@ -316,5 +300,31 @@ function ListsPage() {
         </div>
       )}
     </div>
+  )
+}
+
+function ListsPage() {
+  return (
+    <>
+      <AuthLoading>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-purple-200 border-t-purple-600" />
+        </div>
+      </AuthLoading>
+      <Unauthenticated>
+        <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+          <p className="text-neutral-500">Sign in to view your lists</p>
+          <Link
+            to="/login"
+            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded transition-colors"
+          >
+            Sign in with Twitch
+          </Link>
+        </div>
+      </Unauthenticated>
+      <Authenticated>
+        <AuthenticatedListsContent />
+      </Authenticated>
+    </>
   )
 }

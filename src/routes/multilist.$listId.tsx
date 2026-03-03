@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, createFileRoute, useSearch } from '@tanstack/react-router'
-import { useQuery } from 'convex/react'
+import {
+  AuthLoading,
+  Authenticated,
+  Unauthenticated,
+  useQuery,
+} from 'convex/react'
 import { toast } from 'sonner'
 import {
   ArrowLeft,
@@ -12,7 +17,7 @@ import {
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
-import { authClient } from '@/lib/auth-client'
+import { useTwitchAccount } from '@/hooks/use-twitch-account'
 import { Switch } from '@/components/ui/switch'
 import {
   Sidebar,
@@ -63,10 +68,13 @@ function SidebarToggle() {
   )
 }
 
-function MultiStreamPage() {
+function AuthenticatedMultiStreamContent() {
   const { listId } = Route.useParams()
   const { saved } = useSearch({ from: '/multilist/$listId' })
-  const [twitchAccountId, setTwitchAccountId] = useState<string | null>(null)
+  const { twitchAccountId } = useTwitchAccount()
+  const [visibleStreamers, setVisibleStreamers] = useState<Set<string>>(
+    new Set(),
+  )
 
   // Show toast when arriving from save action
   useEffect(() => {
@@ -74,28 +82,6 @@ function MultiStreamPage() {
       toast.success('Streamers saved successfully!')
     }
   }, [saved])
-
-  // Fetch the actual Twitch account ID when session is available
-  useEffect(() => {
-    const fetchTwitchAccount = async () => {
-      const { data: session } = await authClient.getSession()
-      if (session?.user) {
-        try {
-          const accounts = await authClient.listAccounts()
-          const twitchAccount = accounts.data?.find(
-            (acc) => acc.providerId === 'twitch',
-          )
-          if (twitchAccount?.accountId) {
-            setTwitchAccountId(twitchAccount.accountId)
-          }
-        } catch (error) {
-          console.error('Failed to fetch accounts:', error)
-        }
-      }
-    }
-
-    fetchTwitchAccount()
-  }, [])
 
   const user = useQuery(
     api.users.getUserByTwitchId,
@@ -112,9 +98,6 @@ function MultiStreamPage() {
   })
 
   // Track which streamers are visible
-  const [visibleStreamers, setVisibleStreamers] = useState<Set<string>>(
-    new Set(),
-  )
 
   // Initialize all streamers as visible when data loads
   useEffect(() => {
@@ -344,5 +327,31 @@ function MultiStreamPage() {
         </Sidebar>
       </div>
     </SidebarProvider>
+  )
+}
+
+function MultiStreamPage() {
+  return (
+    <>
+      <AuthLoading>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-purple-200 border-t-purple-600" />
+        </div>
+      </AuthLoading>
+      <Unauthenticated>
+        <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+          <p className="text-neutral-500">Sign in to view multi-stream</p>
+          <Link
+            to="/login"
+            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded transition-colors"
+          >
+            Sign in with Twitch
+          </Link>
+        </div>
+      </Unauthenticated>
+      <Authenticated>
+        <AuthenticatedMultiStreamContent />
+      </Authenticated>
+    </>
   )
 }

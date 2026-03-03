@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { AuthLoading, Authenticated, Unauthenticated } from 'convex/react'
 import { authClient } from '@/lib/auth-client'
 
 export const Route = createFileRoute('/login')({
@@ -12,57 +13,53 @@ export const Route = createFileRoute('/login')({
   }),
 })
 
-function LoginPage() {
-  const { data: session, isPending } = authClient.useSession()
+function AuthenticatedContent() {
+  const { data: session } = authClient.useSession()
 
-  if (isPending) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-purple-200 border-t-purple-600" />
-      </div>
-    )
+  if (!session?.user) {
+    return null
   }
 
-  if (session?.user) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen gap-6 p-4">
-        <div className="flex items-center gap-4">
-          {session.user.image ? (
-            <img
-              src={session.user.image}
-              alt=""
-              className="h-16 w-16 rounded-full"
-            />
-          ) : (
-            <div className="h-16 w-16 rounded-full bg-purple-600 flex items-center justify-center">
-              <span className="text-2xl font-bold text-white">
-                {session.user.name.charAt(0).toUpperCase()}
-              </span>
-            </div>
-          )}
-          <div>
-            <p className="text-xl font-semibold">{session.user.name}</p>
-            <p className="text-neutral-500">{session.user.email}</p>
+  return (
+    <div className="flex flex-col items-center justify-center min-h-screen gap-6 p-4">
+      <div className="flex items-center gap-4">
+        {session.user.image ? (
+          <img
+            src={session.user.image}
+            alt=""
+            className="h-16 w-16 rounded-full"
+          />
+        ) : (
+          <div className="h-16 w-16 rounded-full bg-purple-600 flex items-center justify-center">
+            <span className="text-2xl font-bold text-white">
+              {session.user.name.charAt(0).toUpperCase()}
+            </span>
           </div>
+        )}
+        <div>
+          <p className="text-xl font-semibold">{session.user.name}</p>
+          <p className="text-neutral-500">{session.user.email}</p>
         </div>
-        <button
-          onClick={() =>
-            authClient.signOut({
-              fetchOptions: {
-                onSuccess: () => {
-                  location.reload()
-                },
-              },
-            })
-          }
-          className="px-6 py-2 text-sm font-medium border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors rounded"
-        >
-          Sign out
-        </button>
       </div>
-    )
-  }
+      <button
+        onClick={() =>
+          authClient.signOut({
+            fetchOptions: {
+              onSuccess: () => {
+                location.reload()
+              },
+            },
+          })
+        }
+        className="px-6 py-2 text-sm font-medium border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors rounded"
+      >
+        Sign out
+      </button>
+    </div>
+  )
+}
 
+function UnauthenticatedContent() {
   const handleSignIn = async () => {
     await authClient.signIn.social({
       provider: 'twitch',
@@ -87,5 +84,23 @@ function LoginPage() {
         Sign in with Twitch
       </button>
     </div>
+  )
+}
+
+function LoginPage() {
+  return (
+    <>
+      <AuthLoading>
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-purple-200 border-t-purple-600" />
+        </div>
+      </AuthLoading>
+      <Unauthenticated>
+        <UnauthenticatedContent />
+      </Unauthenticated>
+      <Authenticated>
+        <AuthenticatedContent />
+      </Authenticated>
+    </>
   )
 }

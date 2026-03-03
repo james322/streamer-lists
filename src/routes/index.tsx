@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { motion } from 'framer-motion'
-import { authClient } from '@/lib/auth-client'
+import { Authenticated, Unauthenticated } from 'convex/react'
 
 export const Route = createFileRoute('/')({
   component: HomePage,
@@ -10,8 +10,6 @@ export const Route = createFileRoute('/')({
 })
 
 function HomePage() {
-  const { data: session } = authClient.useSession()
-
   return (
     <div className="min-h-[calc(100vh-64px)] bg-[#0c0c1d] relative overflow-hidden">
       <div
@@ -94,7 +92,7 @@ function HomePage() {
               transition={{ delay: 0.3, duration: 0.5 }}
               className="flex flex-col sm:flex-row items-center justify-center gap-4"
             >
-              {session?.user ? (
+              <Authenticated>
                 <Link
                   to="/lists"
                   className="group relative inline-flex items-center gap-3 bg-[#00ff88] text-[#0c0c1d] px-8 py-4 font-bold tracking-wide hover:bg-white transition-colors duration-300"
@@ -105,7 +103,8 @@ function HomePage() {
                 >
                   <span className="font-mono">{'>'} VIEW LISTS</span>
                 </Link>
-              ) : (
+              </Authenticated>
+              <Unauthenticated>
                 <Link
                   to="/login"
                   className="group relative inline-flex items-center gap-3 border-2 border-[#ff0080] text-[#ff0080] px-8 py-4 font-bold tracking-wide hover:bg-[#ff0080] hover:text-white transition-all duration-300"
@@ -122,7 +121,7 @@ function HomePage() {
                   </svg>
                   <span className="font-mono">{'>'} CONNECT</span>
                 </Link>
-              )}
+              </Unauthenticated>
             </motion.div>
           </motion.div>
 
