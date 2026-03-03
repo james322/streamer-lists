@@ -1,6 +1,5 @@
 import { createRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
-import { ConvexProvider } from 'convex/react'
 import * as TanstackQuery from './integrations/tanstack-query/root-provider'
 
 // Import the generated route tree
@@ -17,11 +16,6 @@ export const getRouter = () => {
     },
 
     defaultPreload: 'intent',
-    Wrap: ({ children }) => (
-      <ConvexProvider client={rqContext.convexQueryClient.convexClient}>
-        {children}
-      </ConvexProvider>
-    ),
   })
 
   setupRouterSsrQueryIntegration({ router, queryClient: rqContext.queryClient })
