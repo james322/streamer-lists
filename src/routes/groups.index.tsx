@@ -228,6 +228,24 @@ function AuthenticatedGroupsContent() {
     )
   }
 
+  if (lists.length < 2) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-neutral-500">
+        <LayoutGrid className="w-16 h-16 mb-4 opacity-50" />
+        <p className="text-xl mb-2">Create more lists to use groups</p>
+        <p className="text-sm mb-4">
+          You need at least 2 lists to create a group
+        </p>
+        <Link
+          to="/lists"
+          className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded transition-colors"
+        >
+          Create a list
+        </Link>
+      </div>
+    )
+  }
+
   return (
     <SidebarProvider defaultOpen={true}>
       <div className="flex h-[calc(100vh-64px)] w-full relative">

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { List } from 'lucide-react'
+import { LayoutGrid, List } from 'lucide-react'
 import { Authenticated } from 'convex/react'
 import AuthHeader from '../integrations/better-auth/header-user.tsx'
 
@@ -17,6 +17,13 @@ export default function Header() {
           >
             <List size={18} />
             My Lists
+          </Link>
+          <Link
+            to="/groups"
+            className="flex items-center gap-1.5 text-gray-400 hover:text-white transition-colors"
+          >
+            <LayoutGrid size={18} />
+            Groups
           </Link>
         </Authenticated>
       </div>
