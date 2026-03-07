@@ -7,33 +7,22 @@ import {
   useQuery,
 } from 'convex/react'
 import { toast } from 'sonner'
-import {
-  ArrowLeft,
-  ArrowLeftFromLine,
-  ArrowRightFromLine,
-  LayoutGrid,
-  Users,
-} from 'lucide-react'
+import { ArrowLeft, LayoutGrid, Users } from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
 import { useTwitchAccount } from '@/hooks/use-twitch-account'
 import { Switch } from '@/components/ui/switch'
 import {
-  Sidebar,
-  SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
-  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarProvider,
-  SidebarRail,
-  useSidebar,
 } from '@/components/ui/sidebar'
 import { Button } from '@/components/ui/button'
+import { StreamerSidebarLayout } from '@/components/streamer-sidebar'
 
 export const Route = createFileRoute('/multilist/$listId')({
   component: MultiStreamPage,
@@ -48,25 +37,6 @@ export const Route = createFileRoute('/multilist/$listId')({
     ],
   }),
 })
-
-function SidebarToggle() {
-  const { toggleSidebar, open } = useSidebar()
-
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={toggleSidebar}
-      className="shrink-0"
-    >
-      {open ? (
-        <ArrowRightFromLine className="size-4" />
-      ) : (
-        <ArrowLeftFromLine className="size-4" />
-      )}
-    </Button>
-  )
-}
 
 function AuthenticatedMultiStreamContent() {
   const { listId } = Route.useParams()
@@ -192,141 +162,116 @@ function AuthenticatedMultiStreamContent() {
     return 'grid-cols-4'
   }
 
-  return (
-    <SidebarProvider defaultOpen={true}>
-      <div className="flex h-[calc(100vh-64px)] w-full relative">
-        {/* Main content area - Grid of streams */}
-        <div className="flex-1 bg-black overflow-auto">
-          {activeStreamers.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-neutral-500">
-              <LayoutGrid className="w-16 h-16 mb-4 opacity-50" />
-              <p className="text-xl mb-2">No streams selected</p>
-              <p className="text-sm">
-                Toggle streamers in the sidebar to view them
-              </p>
-            </div>
-          ) : (
-            <div
-              className={`grid ${getGridCols(activeStreamers.length)} gap-1 h-full auto-rows-fr`}
-            >
-              {activeStreamers.map((streamer) => (
-                <div
-                  key={streamer._id}
-                  className="relative bg-black min-h-[200px]"
-                >
-                  <iframe
-                    src={`https://player.twitch.tv/?channel=${streamer.twitchUsername}&parent=${window.location.hostname}&muted=true`}
-                    frameBorder="0"
-                    allowFullScreen
-                    scrolling="no"
-                    className="w-full h-full"
-                    title={streamer.twitchUsername}
-                  />
-                  {/* Streamer name overlay */}
-                  <div className="absolute top-2 left-2 bg-black/70 px-2 py-1 rounded text-white text-sm font-medium">
-                    {streamer.displayName || streamer.twitchUsername}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+  const mainContent = (
+    <div className="flex-1 bg-black overflow-auto">
+      {activeStreamers.length === 0 ? (
+        <div className="flex flex-col items-center justify-center h-full text-neutral-500">
+          <LayoutGrid className="w-16 h-16 mb-4 opacity-50" />
+          <p className="text-xl mb-2">No streams selected</p>
+          <p className="text-sm">
+            Toggle streamers in the sidebar to view them
+          </p>
         </div>
-
-        {/* Shadcn Sidebar */}
-
-        <Sidebar
-          side="right"
-          variant="sidebar"
-          collapsible="icon"
-          topOffset={64}
-          className="z-30"
+      ) : (
+        <div
+          className={`grid ${getGridCols(activeStreamers.length)} gap-1 h-full auto-rows-fr`}
         >
-          <SidebarHeader>
-            <div className="py-3">
-              <SidebarToggle />
-            </div>
-          </SidebarHeader>
-
-          <SidebarContent className="group-data-[collapsible=icon]:hidden">
-            <div className="px-4 py-3 border-b">
-              <div className="flex items-center justify-between mb-2">
-                <h2 className="font-semibold text-lg">{list.name}</h2>
-                <span className="text-sm text-muted-foreground">
-                  {activeStreamers.length}/{streamers.length}
-                </span>
+          {activeStreamers.map((streamer) => (
+            <div key={streamer._id} className="relative bg-black min-h-[200px]">
+              <iframe
+                src={`https://player.twitch.tv/?channel=${streamer.twitchUsername}&parent=${window.location.hostname}&muted=true`}
+                frameBorder="0"
+                allowFullScreen
+                scrolling="no"
+                className="w-full h-full"
+                title={streamer.twitchUsername}
+              />
+              {/* Streamer name overlay */}
+              <div className="absolute top-2 left-2 bg-black/70 px-2 py-1 rounded text-white text-sm font-medium">
+                {streamer.displayName || streamer.twitchUsername}
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={toggleAll}
-                className="w-full"
-              >
-                {visibleStreamers.size === streamers.length
-                  ? 'Hide All'
-                  : 'Show All'}
-              </Button>
             </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 
-            <SidebarGroup>
-              <SidebarGroupLabel className="flex items-center gap-2">
-                <Users className="w-4 h-4" />
-                Streamers
-              </SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {streamers.map((streamer) => {
-                    const isVisible = visibleStreamers.has(
-                      streamer.twitchUsername,
-                    )
-
-                    return (
-                      <SidebarMenuItem key={streamer._id}>
-                        <SidebarMenuButton
-                          onClick={() =>
-                            toggleStreamer(streamer.twitchUsername)
-                          }
-                          isActive={isVisible}
-                          className="flex items-center gap-3"
-                        >
-                          <Switch
-                            checked={isVisible}
-                            onCheckedChange={() =>
-                              toggleStreamer(streamer.twitchUsername)
-                            }
-                            onClick={(e: React.MouseEvent) =>
-                              e.stopPropagation()
-                            }
-                          />
-                          <div className="flex-1 min-w-0 text-left">
-                            <p className="font-medium truncate">
-                              {streamer.displayName || streamer.twitchUsername}
-                            </p>
-                          </div>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    )
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            {user?._id === list.userId && (
-              <div className="px-4 py-3 border-t mt-auto">
-                <Link
-                  to="/list/$listId"
-                  params={{ listId }}
-                  className="text-muted-foreground hover:text-foreground text-sm"
-                >
-                  Edit List
-                </Link>
-              </div>
-            )}
-          </SidebarContent>
-
-          <SidebarRail />
-        </Sidebar>
+  const sidebarContent = (
+    <>
+      <div className="px-4 py-3 border-b">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="font-semibold text-lg">{list.name}</h2>
+          <span className="text-sm text-muted-foreground">
+            {activeStreamers.length}/{streamers.length}
+          </span>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={toggleAll}
+          className="w-full"
+        >
+          {visibleStreamers.size === streamers.length ? 'Hide All' : 'Show All'}
+        </Button>
       </div>
-    </SidebarProvider>
+
+      <SidebarGroup>
+        <SidebarGroupLabel className="flex items-center gap-2">
+          <Users className="w-4 h-4" />
+          Streamers
+        </SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            {streamers.map((streamer) => {
+              const isVisible = visibleStreamers.has(streamer.twitchUsername)
+
+              return (
+                <SidebarMenuItem key={streamer._id}>
+                  <SidebarMenuButton
+                    onClick={() => toggleStreamer(streamer.twitchUsername)}
+                    isActive={isVisible}
+                    className="flex items-center gap-3"
+                  >
+                    <Switch
+                      checked={isVisible}
+                      onCheckedChange={() =>
+                        toggleStreamer(streamer.twitchUsername)
+                      }
+                      onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                    />
+                    <div className="flex-1 min-w-0 text-left">
+                      <p className="font-medium truncate">
+                        {streamer.displayName || streamer.twitchUsername}
+                      </p>
+                    </div>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )
+            })}
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+
+      {user?._id === list.userId && (
+        <div className="px-4 py-3 border-t mt-auto">
+          <Link
+            to="/list/$listId"
+            params={{ listId }}
+            className="text-muted-foreground hover:text-foreground text-sm"
+          >
+            Edit List
+          </Link>
+        </div>
+      )}
+    </>
+  )
+
+  return (
+    <StreamerSidebarLayout
+      mainContent={mainContent}
+      sidebarContent={sidebarContent}
+    />
   )
 }
 

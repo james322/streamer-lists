@@ -1,5 +1,8 @@
 import * as Sentry from '@sentry/cloudflare'
-import { createStartHandler, defaultStreamHandler } from '@tanstack/react-start/server'
+import {
+  createStartHandler,
+  defaultStreamHandler,
+} from '@tanstack/react-start/server'
 
 type Env = Record<string, string>
 
