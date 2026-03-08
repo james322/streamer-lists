@@ -7,6 +7,7 @@ let cachedAppToken: { token: string; expiresAt: number } | null = null
 
 async function getTwitchAppToken(): Promise<string | null> {
   if (cachedAppToken && cachedAppToken.expiresAt > Date.now()) {
+    console.log('[getTwitchAppToken] Returning cached token (not expired)')
     return cachedAppToken.token
   }
 
@@ -14,6 +15,9 @@ async function getTwitchAppToken(): Promise<string | null> {
   const clientSecret = process.env.TWITCH_CLIENT_SECRET
 
   if (!clientId || !clientSecret) {
+    console.log(
+      '[getTwitchAppToken] Returning null - missing TWITCH_CLIENT_ID or TWITCH_CLIENT_SECRET env vars',
+    )
     return null
   }
 
@@ -27,7 +31,14 @@ async function getTwitchAppToken(): Promise<string | null> {
     }),
   })
 
-  if (!response.ok) return null
+  if (!response.ok) {
+    console.log(
+      '[getTwitchAppToken] Returning null - Twitch token endpoint returned non-ok response:',
+      response.status,
+      response.statusText,
+    )
+    return null
+  }
 
   const data = (await response.json()) as {
     access_token: string
@@ -37,6 +48,7 @@ async function getTwitchAppToken(): Promise<string | null> {
     token: data.access_token,
     expiresAt: Date.now() + (data.expires_in - 60) * 1000,
   }
+  console.log('[getTwitchAppToken] Returning new token from Twitch API')
   return data.access_token
 }
 
