@@ -23,9 +23,11 @@ export function useTwitchAccount() {
           if (twitchAccount?.accountId) {
             setTwitchAccountId(twitchAccount.accountId)
             // @ts-expect-error - accessToken is available on account
-            setTwitchAccessToken(twitchAccount.accessToken ?? null)
+            const accessToken = twitchAccount.accessToken
             // @ts-expect-error - refreshToken is available on account
-            setTwitchRefreshToken(twitchAccount.refreshToken ?? null)
+            const refreshToken = twitchAccount.refreshToken
+            setTwitchAccessToken(accessToken ?? null)
+            setTwitchRefreshToken(refreshToken ?? null)
           }
         } catch (error) {
           console.error('Failed to fetch accounts:', error)

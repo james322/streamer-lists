@@ -55,19 +55,19 @@ function AuthenticatedListsContent() {
     twitchAccountId ? { twitchId: twitchAccountId } : 'skip',
   )
 
-  // Sync user to Convex when we have the Twitch account ID
+  // Sync user to Convex when we have the Twitch account ID and tokens
   useEffect(() => {
     const syncUser = async () => {
-      if (session?.user && twitchAccountId && user === null && !isSyncing) {
+      if (session?.user && twitchAccountId && twitchAccessToken && !isSyncing) {
         setIsSyncing(true)
         try {
           await getOrCreateUser({
-            twitchId: twitchAccountId, // Actual Twitch account ID
+            twitchId: twitchAccountId,
             username: session.user.name,
             displayName: session.user.name,
             avatar: session.user.image ?? undefined,
             email: session.user.email,
-            accessToken: twitchAccessToken ?? undefined,
+            accessToken: twitchAccessToken,
             refreshToken: twitchRefreshToken ?? undefined,
           })
         } catch (error) {
@@ -82,7 +82,6 @@ function AuthenticatedListsContent() {
   }, [
     session,
     twitchAccountId,
-    user,
     isSyncing,
     getOrCreateUser,
     twitchAccessToken,

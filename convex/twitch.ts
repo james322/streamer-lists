@@ -1,5 +1,7 @@
 import { v } from 'convex/values'
-import { mutation, query } from './_generated/server'
+import { action, mutation, query } from './_generated/server'
+import { api } from './_generated/api'
+import { authComponent } from './auth'
 
 let cachedAppToken: { token: string; expiresAt: number } | null = null
 
@@ -135,48 +137,62 @@ export const getLiveStreams = query({
   },
 })
 
-export const searchStreamers = query({
+export const searchStreamers = action({
   args: {
     query: v.string(),
-    userId: v.optional(v.id('users')),
   },
   handler: async (ctx, args) => {
     if (!args.query || args.query.length < 2) {
-      return []
+      return { users: [], error: null }
+    }
+
+    const MAX_QUERY_LENGTH = 100
+    if (args.query.length > MAX_QUERY_LENGTH) {
+      return { users: [], error: 'Query too long' }
+    }
+
+    if (!/^[a-zA-Z0-9\s\-_]+$/.test(args.query)) {
+      return { users: [], error: 'Invalid query format' }
     }
 
     const clientId = process.env.TWITCH_CLIENT_ID
-    if (!clientId) return []
-
-    let accessToken: string | null = null
-
-    if (args.userId) {
-      const user = await ctx.db.get(args.userId)
-      if (user?.accessToken) {
-        accessToken = user.accessToken
-      }
+    if (!clientId) {
+      return { users: [], error: 'Server configuration error' }
     }
 
-    if (!accessToken) {
-      accessToken = await getAppToken()
+    // Get the current authenticated user from the session
+     
+    const user = await authComponent.getAuthUser(ctx)
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    if (!user) {
+      return { users: [], error: 'Authentication required' }
     }
 
-    if (!accessToken) {
-      return []
+    // Get the Better Auth account for this user with Twitch provider
+    const account = await ctx.runQuery(api.auth.getTwitchAccount, {
+      userId: user._id,
+    })
+
+    if (!account?.accessToken) {
+      return { users: [], error: 'Authentication required' }
     }
 
     const response = await fetch(
       `https://api.twitch.tv/helix/search/channels?query=${encodeURIComponent(args.query)}&first=10`,
       {
         headers: {
-          Authorization: `Bearer ${accessToken}`,
+          Authorization: `Bearer ${account.accessToken}`,
           'Client-Id': clientId,
         },
       },
     )
 
+    if (response.status === 401) {
+      return { users: [], error: 'Token expired' }
+    }
+
     if (!response.ok) {
-      return []
+      return { users: [], error: 'Failed to search streamers' }
     }
 
     const data = (await response.json()) as {
@@ -189,13 +205,16 @@ export const searchStreamers = query({
       }>
     }
 
-    return data.data.map((channel) => ({
-      id: channel.id,
-      login: channel.broadcaster_login,
-      display_name: channel.display_name,
-      profile_image_url: channel.thumbnail_url,
-      is_live: channel.is_live,
-    }))
+    return {
+      users: data.data.map((channel) => ({
+        id: channel.id,
+        login: channel.broadcaster_login,
+        display_name: channel.display_name,
+        profile_image_url: channel.thumbnail_url,
+        is_live: channel.is_live,
+      })),
+      error: null,
+    }
   },
 })
 

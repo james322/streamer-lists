@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth/minimal'
 import { createClient } from '@convex-dev/better-auth'
 import { convex } from '@convex-dev/better-auth/plugins'
+import { v } from 'convex/values'
 import authConfig from './auth.config'
 import { components } from './_generated/api'
 import { query } from './_generated/server'
@@ -37,5 +38,41 @@ export const getCurrentUser = query({
   args: {},
   handler: async (ctx) => {
     return await authComponent.getAuthUser(ctx)
+  },
+})
+
+// Get the Twitch account for a user (including access token)
+export const getTwitchAccount = query({
+  args: { userId: v.string() },
+  handler: async (
+    ctx,
+    args,
+  ): Promise<{
+    accessToken: string
+    refreshToken: string | null
+    accountId: string
+  } | null> => {
+    // Find the account for this Better Auth user
+    const account: {
+      accessToken: string
+      refreshToken: string | null
+      accountId: string
+    } | null = await ctx.runQuery(components.betterAuth.adapter.findOne, {
+      model: 'account',
+      where: [
+        { field: 'userId', operator: 'eq', value: args.userId },
+        { field: 'providerId', operator: 'eq', value: 'twitch' },
+      ],
+    })
+
+    if (!account) {
+      return null
+    }
+
+    return {
+      accessToken: account.accessToken,
+      refreshToken: account.refreshToken,
+      accountId: account.accountId,
+    }
   },
 })

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { useMutation, useQuery } from 'convex/react'
+import { useAction, useMutation, useQuery } from 'convex/react'
 import { ArrowLeft, ChevronDown, ChevronUp, Search, Trash2 } from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
@@ -29,6 +29,7 @@ function ListDetailPage() {
   const { listId } = Route.useParams()
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<Array<TwitchUser>>([])
+  const [searchError, setSearchError] = useState<string | null>(null)
   const [isSearching, setIsSearching] = useState(false)
   const [showResults, setShowResults] = useState(false)
   const searchRef = useRef<HTMLDivElement>(null)
@@ -48,36 +49,49 @@ function ListDetailPage() {
     listId: listId as Id<'lists'>,
   })
 
-  const addStreamer = useMutation(api.streamers.addStreamer)
-  const removeStreamer = useMutation(api.streamers.removeStreamer)
-  const reorderStreamers = useMutation(api.streamers.reorderStreamers)
+  // Use Convex action for Twitch search - token is stored server-side
+  const searchStreamersAction = useAction(api.twitch.searchStreamers)
 
+  // Debounce and execute search
   useEffect(() => {
     if (searchQuery.length < 2) {
       setSearchResults([])
+      setSearchError(null)
       return
     }
 
-    const debounce = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       setIsSearching(true)
+      setSearchError(null)
       try {
-        const response = await fetch(
-          `/api/twitch/search?q=${encodeURIComponent(searchQuery)}`,
-        )
-        if (response.ok) {
-          const data = (await response.json()) as { users: Array<TwitchUser> }
-          setSearchResults(data.users)
+        const result = await searchStreamersAction({
+          query: searchQuery,
+        })
+        if (result.error) {
+          setSearchError(
+            result.error === 'Token expired'
+              ? 'Your session has expired. Please sign in again.'
+              : result.error,
+          )
+          setSearchResults([])
+        } else {
+          setSearchResults(result.users)
           setShowResults(true)
         }
       } catch {
+        setSearchError('Failed to search streamers')
         setSearchResults([])
       } finally {
         setIsSearching(false)
       }
     }, 300)
 
-    return () => clearTimeout(debounce)
-  }, [searchQuery])
+    return () => clearTimeout(timer)
+  }, [searchQuery, searchStreamersAction])
+
+  const addStreamer = useMutation(api.streamers.addStreamer)
+  const removeStreamer = useMutation(api.streamers.removeStreamer)
+  const reorderStreamers = useMutation(api.streamers.reorderStreamers)
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -181,7 +195,10 @@ function ListDetailPage() {
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value)
+              setSearchError(null)
+            }}
             onFocus={() => searchResults.length > 0 && setShowResults(true)}
             placeholder="Search for a streamer..."
             className="w-full pl-10 pr-4 py-2 rounded border border-neutral-300 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-purple-500"
@@ -195,14 +212,16 @@ function ListDetailPage() {
 
         {showResults && searchResults.length > 0 && (
           <div className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-900 border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-lg max-h-80 overflow-y-auto">
-            {searchResults.map((user) => {
+            {searchResults.map((twitchUser) => {
               const alreadyAdded = existingUsernames.has(
-                user.login.toLowerCase(),
+                twitchUser.login.toLowerCase(),
               )
               return (
                 <button
-                  key={user.id}
-                  onClick={() => !alreadyAdded && handleSelectStreamer(user)}
+                  key={twitchUser.id}
+                  onClick={() =>
+                    !alreadyAdded && handleSelectStreamer(twitchUser)
+                  }
                   disabled={alreadyAdded}
                   className={`w-full flex items-center gap-3 p-3 text-left transition-colors ${
                     alreadyAdded
@@ -211,14 +230,16 @@ function ListDetailPage() {
                   }`}
                 >
                   <img
-                    src={user.profile_image_url}
+                    src={twitchUser.profile_image_url}
                     alt=""
                     className="w-10 h-10 rounded-full"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate">{user.display_name}</p>
+                    <p className="font-medium truncate">
+                      {twitchUser.display_name}
+                    </p>
                     <p className="text-sm text-neutral-500 truncate">
-                      {user.login}
+                      {twitchUser.login}
                     </p>
                   </div>
                   {alreadyAdded && (
@@ -233,11 +254,18 @@ function ListDetailPage() {
         {showResults &&
           searchQuery.length >= 2 &&
           !isSearching &&
-          searchResults.length === 0 && (
+          searchResults.length === 0 &&
+          !searchError && (
             <div className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-900 border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-lg p-4 text-center text-neutral-500">
               No streamers found
             </div>
           )}
+
+        {searchError && (
+          <div className="absolute z-10 w-full mt-1 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg shadow-lg p-4 text-center text-red-600 dark:text-red-400">
+            {searchError}
+          </div>
+        )}
       </div>
 
       {streamers.length === 0 ? (
