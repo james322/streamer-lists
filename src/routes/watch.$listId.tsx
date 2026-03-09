@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useMutation, useQuery } from 'convex/react'
+import { useAction, useQuery } from 'convex/react'
 import { ArrowLeft, Circle } from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
@@ -58,7 +58,7 @@ function WatchPage() {
     twitchAccountId ? { twitchId: twitchAccountId } : 'skip',
   )
 
-  const refreshUserAccessToken = useMutation(api.twitch.refreshUserAccessToken)
+  const getLiveStreamsAction = useAction(api.twitch.getLiveStreams)
 
   const list = useQuery(api.lists.getList, {
     listId: listId as Id<'lists'>,
@@ -83,47 +83,35 @@ function WatchPage() {
 
   const checkStreamStatus = useCallback(
     async (usernames: Array<string>) => {
+      console.log('[checkStreamStatus] Checking usernames:', usernames)
       if (usernames.length === 0) return {}
 
-      const fetchWithRetry = async (): Promise<StreamStatus> => {
-        try {
-          const response = await fetch(
-            `/api/twitch/streams?usernames=${usernames.join(',')}`,
-          )
+      try {
+        console.log('[checkStreamStatus] Calling getLiveStreamsAction...')
+        const result = await getLiveStreamsAction({
+          usernames,
+        })
+        console.log('[checkStreamStatus] Result:', result)
 
-          if (response.status === 401 && user?._id) {
-            await refreshUserAccessToken({ userId: user._id })
-            const retryResponse = await fetch(
-              `/api/twitch/streams?usernames=${usernames.join(',')}`,
-            )
-            if (!retryResponse.ok) return {}
-            const data = (await retryResponse.json()) as { live: Array<string> }
-            const status: StreamStatus = {}
-            for (const username of usernames) {
-              status[username.toLowerCase()] = data.live.includes(
-                username.toLowerCase(),
-              )
-            }
-            return status
-          }
-
-          if (!response.ok) return {}
-          const data = (await response.json()) as { live: Array<string> }
-          const status: StreamStatus = {}
-          for (const username of usernames) {
-            status[username.toLowerCase()] = data.live.includes(
-              username.toLowerCase(),
-            )
-          }
-          return status
-        } catch {
+        if (result.error) {
+          console.error('Error checking stream status:', result.error)
           return {}
         }
-      }
 
-      return fetchWithRetry()
+        const status: StreamStatus = {}
+        for (const username of usernames) {
+          status[username.toLowerCase()] = result.streams.includes(
+            username.toLowerCase(),
+          )
+        }
+        console.log('[checkStreamStatus] Stream status:', status)
+        return status
+      } catch (error) {
+        console.error('[checkStreamStatus] Exception:', error)
+        return {}
+      }
     },
-    [user, refreshUserAccessToken],
+    [getLiveStreamsAction],
   )
 
   useEffect(() => {
@@ -132,8 +120,10 @@ function WatchPage() {
     const usernames = streamers.map((s) => s.twitchUsername)
 
     const poll = async () => {
+      console.log('[poll] Starting poll...')
       setIsPolling(true)
       const status = await checkStreamStatus(usernames)
+      console.log('[poll] Setting stream status:', status)
       setStreamStatus(status)
       setIsPolling(false)
     }
