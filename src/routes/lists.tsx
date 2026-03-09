@@ -36,8 +36,7 @@ export const Route = createFileRoute('/lists')({
 
 function AuthenticatedListsContent() {
   const { data: session } = authClient.useSession()
-  const { twitchAccountId, twitchAccessToken, twitchRefreshToken } =
-    useTwitchAccount()
+  const { twitchAccountId } = useTwitchAccount()
   const [newListName, setNewListName] = useState('')
   const [newListIsPrivate, setNewListIsPrivate] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
@@ -55,10 +54,10 @@ function AuthenticatedListsContent() {
     twitchAccountId ? { twitchId: twitchAccountId } : 'skip',
   )
 
-  // Sync user to Convex when we have the Twitch account ID and tokens
+  // Sync user to Convex when we have the Twitch account ID
   useEffect(() => {
     const syncUser = async () => {
-      if (session?.user && twitchAccountId && twitchAccessToken && !isSyncing) {
+      if (session?.user && twitchAccountId && !isSyncing) {
         setIsSyncing(true)
         try {
           await getOrCreateUser({
@@ -67,8 +66,6 @@ function AuthenticatedListsContent() {
             displayName: session.user.name,
             avatar: session.user.image ?? undefined,
             email: session.user.email,
-            accessToken: twitchAccessToken,
-            refreshToken: twitchRefreshToken ?? undefined,
           })
         } catch (error) {
           console.error('Failed to sync user:', error)
@@ -79,14 +76,7 @@ function AuthenticatedListsContent() {
     }
 
     syncUser()
-  }, [
-    session,
-    twitchAccountId,
-    isSyncing,
-    getOrCreateUser,
-    twitchAccessToken,
-    twitchRefreshToken,
-  ])
+  }, [session, twitchAccountId, isSyncing, getOrCreateUser])
 
   const lists = useQuery(
     api.lists.getUserLists,

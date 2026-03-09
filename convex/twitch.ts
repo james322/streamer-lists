@@ -161,7 +161,7 @@ export const searchStreamers = action({
     }
 
     // Get the current authenticated user from the session
-     
+
     const user = await authComponent.getAuthUser(ctx)
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     if (!user) {

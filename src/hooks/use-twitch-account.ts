@@ -3,12 +3,6 @@ import { authClient } from '@/lib/auth-client'
 
 export function useTwitchAccount() {
   const [twitchAccountId, setTwitchAccountId] = useState<string | null>(null)
-  const [twitchAccessToken, setTwitchAccessToken] = useState<string | null>(
-    null,
-  )
-  const [twitchRefreshToken, setTwitchRefreshToken] = useState<string | null>(
-    null,
-  )
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -22,12 +16,6 @@ export function useTwitchAccount() {
           )
           if (twitchAccount?.accountId) {
             setTwitchAccountId(twitchAccount.accountId)
-            // @ts-expect-error - accessToken is available on account
-            const accessToken = twitchAccount.accessToken
-            // @ts-expect-error - refreshToken is available on account
-            const refreshToken = twitchAccount.refreshToken
-            setTwitchAccessToken(accessToken ?? null)
-            setTwitchRefreshToken(refreshToken ?? null)
           }
         } catch (error) {
           console.error('Failed to fetch accounts:', error)
@@ -41,8 +29,6 @@ export function useTwitchAccount() {
 
   return {
     twitchAccountId,
-    twitchAccessToken,
-    twitchRefreshToken,
     isLoading,
   }
 }
