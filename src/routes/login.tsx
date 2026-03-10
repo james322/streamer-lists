@@ -46,7 +46,7 @@ function AuthenticatedContent() {
           authClient.signOut({
             fetchOptions: {
               onSuccess: () => {
-                location.reload()
+                window.location.href = '/'
               },
             },
           })
