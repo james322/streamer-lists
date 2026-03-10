@@ -108,23 +108,18 @@ export const getLiveStreams = action({
       return { streams: [], error: 'Server configuration error' }
     }
 
-    // Get the current authenticated user from the session
-    const user = await authComponent.getAuthUser(ctx)
-    console.log('[getLiveStreams] Auth user found:', !!user)
+    // Get a valid access token using Better Auth's built-in method (auto-refreshes if expired)
+    const tokenResult = await ctx.runAction(api.auth.getTwitchAccessToken, {})
 
-    if (!user) {
-      return { streams: [], error: 'Authentication required' }
-    }
-
-    // Get the Better Auth account for this user with Twitch provider
-    const account = await ctx.runQuery(api.auth.getTwitchAccount, {
-      userId: user._id,
-    })
-    console.log('[getLiveStreams] Account found:', !!account)
-    console.log('[getLiveStreams] Has accessToken:', !!account?.accessToken)
-
-    if (!account?.accessToken) {
-      return { streams: [], error: 'Authentication required' }
+    if (tokenResult.error || !tokenResult.accessToken) {
+      console.log(
+        '[getLiveStreams] Failed to get access token:',
+        tokenResult.error,
+      )
+      return {
+        streams: [],
+        error: tokenResult.error || 'Authentication required',
+      }
     }
 
     const params = new URLSearchParams()
@@ -137,17 +132,13 @@ export const getLiveStreams = action({
       `https://api.twitch.tv/helix/streams?${params.toString()}`,
       {
         headers: {
-          Authorization: `Bearer ${account.accessToken}`,
+          Authorization: `Bearer ${tokenResult.accessToken}`,
           'Client-Id': clientId,
         },
       },
     )
 
     console.log('[getLiveStreams] Twitch API response status:', response.status)
-
-    if (response.status === 401) {
-      return { streams: [], error: 'Token expired' }
-    }
 
     if (!response.ok) {
       return { streams: [], error: 'Failed to check streams' }
@@ -170,11 +161,22 @@ export const getLiveStreams = action({
   },
 })
 
+interface SearchResult {
+  users: Array<{
+    id: string
+    login: string
+    display_name: string
+    profile_image_url: string
+    is_live: boolean
+  }>
+  error: string | null
+}
+
 export const searchStreamers = action({
   args: {
     query: v.string(),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<SearchResult> => {
     if (!args.query || args.query.length < 2) {
       return { users: [], error: null }
     }
@@ -193,36 +195,26 @@ export const searchStreamers = action({
       return { users: [], error: 'Server configuration error' }
     }
 
-    // Get the current authenticated user from the session
+    // Get a valid access token using Better Auth's built-in method (auto-refreshes if expired)
+    const tokenResult: { accessToken: string; error: string | null } =
+      await ctx.runAction(api.auth.getTwitchAccessToken, {})
 
-    const user = await authComponent.getAuthUser(ctx)
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    if (!user) {
-      return { users: [], error: 'Authentication required' }
-    }
-
-    // Get the Better Auth account for this user with Twitch provider
-    const account = await ctx.runQuery(api.auth.getTwitchAccount, {
-      userId: user._id,
-    })
-
-    if (!account?.accessToken) {
-      return { users: [], error: 'Authentication required' }
+    if (tokenResult.error || !tokenResult.accessToken) {
+      return {
+        users: [],
+        error: tokenResult.error || 'Authentication required',
+      }
     }
 
     const response = await fetch(
       `https://api.twitch.tv/helix/search/channels?query=${encodeURIComponent(args.query)}&first=10`,
       {
         headers: {
-          Authorization: `Bearer ${account.accessToken}`,
+          Authorization: `Bearer ${tokenResult.accessToken}`,
           'Client-Id': clientId,
         },
       },
     )
-
-    if (response.status === 401) {
-      return { users: [], error: 'Token expired' }
-    }
 
     if (!response.ok) {
       return { users: [], error: 'Failed to search streamers' }
@@ -248,67 +240,5 @@ export const searchStreamers = action({
       })),
       error: null,
     }
-  },
-})
-
-export const refreshUserAccessToken = mutation({
-  args: { userId: v.id('users') },
-  handler: async (ctx, args) => {
-    const user = await ctx.db.get(args.userId)
-    if (!user?.refreshToken) {
-      return null
-    }
-
-    const clientId = process.env.TWITCH_CLIENT_ID
-    const clientSecret = process.env.TWITCH_CLIENT_SECRET
-
-    if (!clientId || !clientSecret) {
-      return null
-    }
-
-    const response = await fetch('https://id.twitch.tv/oauth2/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        client_id: clientId,
-        client_secret: clientSecret,
-        grant_type: 'refresh_token',
-        refresh_token: user.refreshToken,
-      }),
-    })
-
-    if (!response.ok) {
-      await ctx.db.patch(args.userId, {
-        accessToken: undefined,
-        refreshToken: undefined,
-      })
-      return null
-    }
-
-    const data = (await response.json()) as {
-      access_token: string
-      refresh_token: string
-    }
-
-    await ctx.db.patch(args.userId, {
-      accessToken: data.access_token,
-      refreshToken: data.refresh_token,
-    })
-    return data.access_token
-  },
-})
-
-export const updateUserTokens = mutation({
-  args: {
-    userId: v.id('users'),
-    accessToken: v.string(),
-    refreshToken: v.string(),
-  },
-  handler: async (ctx, args) => {
-    await ctx.db.patch(args.userId, {
-      accessToken: args.accessToken,
-      refreshToken: args.refreshToken,
-    })
-    return true
   },
 })

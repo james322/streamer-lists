@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useAction, useQuery } from 'convex/react'
+import { useQuery } from 'convex/react'
 import { ArrowLeft, Circle } from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
@@ -58,8 +58,6 @@ function WatchPage() {
     twitchAccountId ? { twitchId: twitchAccountId } : 'skip',
   )
 
-  const getLiveStreamsAction = useAction(api.twitch.getLiveStreams)
-
   const list = useQuery(api.lists.getList, {
     listId: listId as Id<'lists'>,
     userId: user?._id,
@@ -81,38 +79,32 @@ function WatchPage() {
     })
   }
 
-  const checkStreamStatus = useCallback(
-    async (usernames: Array<string>) => {
-      console.log('[checkStreamStatus] Checking usernames:', usernames)
-      if (usernames.length === 0) return {}
+  const checkStreamStatus = useCallback(async (usernames: Array<string>) => {
+    if (usernames.length === 0) return {}
 
-      try {
-        console.log('[checkStreamStatus] Calling getLiveStreamsAction...')
-        const result = await getLiveStreamsAction({
-          usernames,
-        })
-        console.log('[checkStreamStatus] Result:', result)
+    try {
+      const response = await fetch(
+        `/api/twitch/streams?usernames=${usernames.join(',')}`,
+      )
 
-        if (result.error) {
-          console.error('Error checking stream status:', result.error)
-          return {}
-        }
-
-        const status: StreamStatus = {}
-        for (const username of usernames) {
-          status[username.toLowerCase()] = result.streams.includes(
-            username.toLowerCase(),
-          )
-        }
-        console.log('[checkStreamStatus] Stream status:', status)
-        return status
-      } catch (error) {
-        console.error('[checkStreamStatus] Exception:', error)
+      if (!response.ok) {
+        console.error('Error checking stream status:', response.status)
         return {}
       }
-    },
-    [getLiveStreamsAction],
-  )
+
+      const data = (await response.json()) as { live: Array<string> }
+      const status: StreamStatus = {}
+      for (const username of usernames) {
+        status[username.toLowerCase()] = data.live.includes(
+          username.toLowerCase(),
+        )
+      }
+      return status
+    } catch (error) {
+      console.error('Error checking stream status:', error)
+      return {}
+    }
+  }, [])
 
   useEffect(() => {
     if (!streamers || streamers.length === 0) return

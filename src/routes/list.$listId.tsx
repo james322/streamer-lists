@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { useAction, useMutation, useQuery } from 'convex/react'
+import { useMutation, useQuery } from 'convex/react'
 import { ArrowLeft, ChevronDown, ChevronUp, Search, Trash2 } from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
@@ -49,10 +49,7 @@ function ListDetailPage() {
     listId: listId as Id<'lists'>,
   })
 
-  // Use Convex action for Twitch search - token is stored server-side
-  const searchStreamersAction = useAction(api.twitch.searchStreamers)
-
-  // Debounce and execute search
+  // Debounce and execute search using API route
   useEffect(() => {
     if (searchQuery.length < 2) {
       setSearchResults([])
@@ -64,20 +61,23 @@ function ListDetailPage() {
       setIsSearching(true)
       setSearchError(null)
       try {
-        const result = await searchStreamersAction({
-          query: searchQuery,
-        })
-        if (result.error) {
-          setSearchError(
-            result.error === 'Token expired'
-              ? 'Your session has expired. Please sign in again.'
-              : result.error,
-          )
+        const response = await fetch(
+          `/api/twitch/search?q=${encodeURIComponent(searchQuery)}`,
+        )
+
+        if (!response.ok) {
+          if (response.status === 401) {
+            setSearchError('Please sign in to search for streamers')
+          } else {
+            setSearchError('Failed to search streamers')
+          }
           setSearchResults([])
-        } else {
-          setSearchResults(result.users)
-          setShowResults(true)
+          return
         }
+
+        const data = (await response.json()) as { users: Array<TwitchUser> }
+        setSearchResults(data.users)
+        setShowResults(true)
       } catch {
         setSearchError('Failed to search streamers')
         setSearchResults([])
@@ -87,7 +87,7 @@ function ListDetailPage() {
     }, 300)
 
     return () => clearTimeout(timer)
-  }, [searchQuery, searchStreamersAction])
+  }, [searchQuery])
 
   const addStreamer = useMutation(api.streamers.addStreamer)
   const removeStreamer = useMutation(api.streamers.removeStreamer)
