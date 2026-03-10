@@ -13,7 +13,6 @@ import type * as groups from "../groups.js";
 import type * as http from "../http.js";
 import type * as lists from "../lists.js";
 import type * as streamers from "../streamers.js";
-import type * as twitch from "../twitch.js";
 import type * as users from "../users.js";
 
 import type {
@@ -28,7 +27,6 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   lists: typeof lists;
   streamers: typeof streamers;
-  twitch: typeof twitch;
   users: typeof users;
 }>;
 

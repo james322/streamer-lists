@@ -89,10 +89,6 @@ function MultiStreamPage() {
     twitchAccountId ? { twitchId: twitchAccountId } : 'skip',
   )
 
-  const getTwitchUserByUsername = useMutation(
-    api.twitch.getTwitchUserByUsernameFromClient,
-  )
-
   const lists = useQuery(
     api.lists.getUserLists,
     user ? { userId: user._id } : 'skip',
@@ -159,9 +155,12 @@ function MultiStreamPage() {
         // Get Twitch user info (optional - will fallback if API fails)
         let twitchUser: { id: string; displayName: string } | null = null
         try {
-          twitchUser = await getTwitchUserByUsername({
-            username: streamerUsername,
-          })
+          const response = await fetch(
+            `/api/twitch/user?username=${encodeURIComponent(streamerUsername)}`,
+          )
+          if (response.ok) {
+            twitchUser = await response.json()
+          }
         } catch {
           // Continue without twitchId if API fails
         }
@@ -209,9 +208,12 @@ function MultiStreamPage() {
         // Get Twitch user info (optional - will fallback if API fails)
         let twitchUser: { id: string; displayName: string } | null = null
         try {
-          twitchUser = await getTwitchUserByUsername({
-            username: streamerUsername,
-          })
+          const response = await fetch(
+            `/api/twitch/user?username=${encodeURIComponent(streamerUsername)}`,
+          )
+          if (response.ok) {
+            twitchUser = await response.json()
+          }
         } catch {
           // Continue without twitchId if API fails
         }
