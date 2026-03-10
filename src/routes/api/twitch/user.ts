@@ -36,14 +36,13 @@ export const Route = createFileRoute('/api/twitch/user')({
             (acc) => acc.providerId === 'twitch',
           )
 
-          if (!twitchAccount?.id) {
+          if (!twitchAccount?.accountId) {
             return json({ error: 'No Twitch account linked' }, { status: 401 })
           }
 
           // Use Better Auth's getAccessToken which auto-refreshes expired tokens
           const tokenResult = await authClient.getAccessToken({
             providerId: 'twitch',
-            accountId: twitchAccount.id,
             fetchOptions: {
               headers: Object.fromEntries(request.headers),
             },

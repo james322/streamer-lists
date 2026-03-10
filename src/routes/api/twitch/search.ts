@@ -56,7 +56,6 @@ export const Route = createFileRoute('/api/twitch/search')({
           // Use Better Auth's getAccessToken which auto-refreshes expired tokens
           const tokenResult = await authClient.getAccessToken({
             providerId: 'twitch',
-            accountId: twitchAccount.id,
             fetchOptions: {
               headers: Object.fromEntries(request.headers),
             },
