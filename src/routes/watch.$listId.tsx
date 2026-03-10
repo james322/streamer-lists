@@ -112,10 +112,8 @@ function WatchPage() {
     const usernames = streamers.map((s) => s.twitchUsername)
 
     const poll = async () => {
-      console.log('[poll] Starting poll...')
       setIsPolling(true)
       const status = await checkStreamStatus(usernames)
-      console.log('[poll] Setting stream status:', status)
       setStreamStatus(status)
       setIsPolling(false)
     }
