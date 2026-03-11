@@ -7,6 +7,7 @@ import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
 import { cn } from '@/lib/utils'
 import { useTwitchAccount } from '@/hooks/use-twitch-account'
+import { useTwitchEmbed } from '@/hooks/use-twitch-embed'
 import {
   Combobox,
   ComboboxContent,
@@ -69,6 +70,10 @@ function WatchPage() {
   )
 
   const selectedStreamer = streamerParam || null
+
+  const { containerRef: videoContainerRef } = useTwitchEmbed({
+    channel: selectedStreamer,
+  })
 
   const setSelectedStreamer = (username: string) => {
     navigate({
@@ -211,14 +216,7 @@ function WatchPage() {
     <div className="flex-1 flex flex-col lg:flex-row bg-black">
       <div className="flex-1 min-h-[300px] lg:min-h-0">
         {selectedStreamer ? (
-          <iframe
-            src={`https://player.twitch.tv/?channel=${selectedStreamer}&parent=${window.location.hostname}`}
-            frameBorder="0"
-            allowFullScreen
-            scrolling="no"
-            className="w-full h-full"
-            title={`${selectedStreamer} stream`}
-          />
+          <div ref={videoContainerRef} className="w-full h-full" />
         ) : (
           <div className="flex items-center justify-center h-full text-neutral-500">
             Select a streamer to watch
