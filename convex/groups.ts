@@ -75,26 +75,6 @@ export const createGroup = mutation({
   },
 })
 
-export const updateGroup = mutation({
-  args: {
-    groupId: v.id('groups'),
-    userId: v.id('users'),
-    name: v.string(),
-    listIds: v.array(v.id('lists')),
-  },
-  handler: async (ctx, args) => {
-    validateName(args.name, 'Group name')
-    const group = await ctx.db.get(args.groupId)
-    if (!group || group.userId !== args.userId) {
-      throw new Error('Unauthorized: You can only update your own groups')
-    }
-    await ctx.db.patch(args.groupId, {
-      name: args.name,
-      listIds: args.listIds,
-    })
-  },
-})
-
 export const deleteGroup = mutation({
   args: { groupId: v.id('groups'), userId: v.id('users') },
   handler: async (ctx, args) => {

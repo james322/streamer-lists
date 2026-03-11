@@ -42,10 +42,3 @@ export const getUserByTwitchId = query({
       .first()
   },
 })
-
-export const getUser = query({
-  args: { userId: v.id('users') },
-  handler: async (ctx, args) => {
-    return await ctx.db.get(args.userId)
-  },
-})
