@@ -13,6 +13,7 @@ import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
 import { useTwitchAccount } from '@/hooks/use-twitch-account'
 import { Switch } from '@/components/ui/switch'
+import { TwitchPlayer } from '@/components/twitch-player'
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -178,13 +179,10 @@ function AuthenticatedMultiStreamContent() {
         >
           {activeStreamers.map((streamer) => (
             <div key={streamer._id} className="relative bg-black min-h-[200px]">
-              <iframe
-                src={`https://player.twitch.tv/?channel=${streamer.twitchUsername}&parent=${window.location.hostname}&muted=true`}
-                frameBorder="0"
-                allowFullScreen
-                scrolling="no"
+              <TwitchPlayer
+                channel={streamer.twitchUsername}
+                muted={true}
                 className="w-full h-full"
-                title={streamer.twitchUsername}
               />
               {/* Streamer name overlay */}
               <div className="absolute top-2 left-2 bg-black/70 px-2 py-1 rounded text-white text-sm font-medium">

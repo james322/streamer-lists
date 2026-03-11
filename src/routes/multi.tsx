@@ -38,6 +38,7 @@ import {
   ComboboxList,
 } from '@/components/ui/combobox'
 import { useTwitchAccount } from '@/hooks/use-twitch-account'
+import { TwitchPlayer } from '@/components/twitch-player'
 
 export const Route = createFileRoute('/multi')({
   component: MultiStreamPage,
@@ -288,13 +289,10 @@ function MultiStreamPage() {
             >
               {activeStreamers.map((streamer) => (
                 <div key={streamer} className="relative bg-black min-h-[200px]">
-                  <iframe
-                    src={`https://player.twitch.tv/?channel=${streamer}&parent=${window.location.hostname}&muted=true`}
-                    frameBorder="0"
-                    allowFullScreen
-                    scrolling="no"
+                  <TwitchPlayer
+                    channel={streamer}
+                    muted={true}
                     className="w-full h-full"
-                    title={streamer}
                   />
                   {/* Streamer name overlay */}
                   <div className="absolute top-2 left-2 bg-black/70 px-2 py-1 rounded text-white text-sm font-medium">
