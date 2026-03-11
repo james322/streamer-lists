@@ -214,9 +214,13 @@ function WatchPage() {
 
   const mainContent = (
     <div className="flex-1 flex flex-col lg:flex-row bg-black">
-      <div className="flex-1 min-h-[300px] lg:min-h-0">
+      <div className="flex-1 min-h-[300px] lg:min-h-0 relative">
         {selectedStreamer ? (
-          <div ref={videoContainerRef} className="w-full h-full" />
+          <div
+            ref={videoContainerRef}
+            key={selectedStreamer}
+            className="w-full h-full absolute inset-0"
+          />
         ) : (
           <div className="flex items-center justify-center h-full text-neutral-500">
             Select a streamer to watch

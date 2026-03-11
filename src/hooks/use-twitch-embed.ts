@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 declare global {
   interface Window {
@@ -86,6 +86,7 @@ interface UseTwitchEmbedOptions {
   autoplay?: boolean
   muted?: boolean
   theme?: 'light' | 'dark'
+  layout?: 'video' | 'video-with-chat'
 }
 
 export function useTwitchEmbed({
@@ -96,6 +97,7 @@ export function useTwitchEmbed({
   autoplay = true,
   muted = false,
   theme = 'dark',
+  layout = 'video',
 }: UseTwitchEmbedOptions) {
   type TwitchPlayer = {
     play: () => void
@@ -146,29 +148,62 @@ export function useTwitchEmbed({
     exitPictureInPicture: () => Promise<void>
   }
 
+  const [isScriptLoaded, setIsScriptLoaded] = useState(!!window.Twitch)
+  const [containerElement, setContainerElement] =
+    useState<HTMLDivElement | null>(null)
   const embedRef = useRef<TwitchPlayer | null>(null)
-  const containerRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    // Load Twitch embed script if not already loaded
-    if (!window.Twitch) {
-      const script = document.createElement('script')
-      script.src = 'https://embed.twitch.tv/embed/v1.js'
-      script.async = true
-      document.body.appendChild(script)
-
-      return () => {
-        document.body.removeChild(script)
-      }
+  // Callback ref to get the container element
+  const containerRef = useCallback((node: HTMLDivElement | null) => {
+    if (node) {
+      setContainerElement(node)
     }
   }, [])
 
+  // Load Twitch embed script
   useEffect(() => {
+    if (window.Twitch) {
+      setIsScriptLoaded(true)
+      return
+    }
+
+    const existingScript = document.querySelector(
+      'script[src="https://embed.twitch.tv/embed/v1.js"]',
+    )
+
+    if (existingScript) {
+      // Script is already being loaded, wait for it
+      const checkTwitch = setInterval(() => {
+        if (window.Twitch) {
+          setIsScriptLoaded(true)
+          clearInterval(checkTwitch)
+        }
+      }, 100)
+      return () => clearInterval(checkTwitch)
+    }
+
+    const script = document.createElement('script')
+    script.src = 'https://embed.twitch.tv/embed/v1.js'
+    script.async = true
+    script.onload = () => {
+      setIsScriptLoaded(true)
+    }
+    document.body.appendChild(script)
+
+    return () => {
+      // Don't remove the script as it might be used by other instances
+    }
+  }, [])
+
+  // Create/destroy embed when channel or script state changes
+  useEffect(() => {
+    if (!isScriptLoaded || !containerElement || !channel) return
+
     const twitch = window.Twitch
-    if (!twitch || !containerRef.current || !channel) return
+    if (!twitch) return
 
     const containerId = `twitch-embed-${Math.random().toString(36).substr(2, 9)}`
-    containerRef.current.id = containerId
+    containerElement.id = containerId
 
     const parents = parent ? [parent] : [window.location.hostname]
 
@@ -180,18 +215,31 @@ export function useTwitchEmbed({
       autoplay,
       muted,
       theme,
+      layout,
     })
 
     embedRef.current = embed.getPlayer()
 
     return () => {
-      // Clean up by removing the container's children
-      if (containerRef.current) {
-        containerRef.current.innerHTML = ''
-      }
       embedRef.current = null
+      // Clean up by removing the embed iframe
+      const iframe = containerElement.querySelector('iframe')
+      if (iframe) {
+        iframe.remove()
+      }
     }
-  }, [channel, parent, width, height, autoplay, muted, theme])
+  }, [
+    channel,
+    parent,
+    width,
+    height,
+    autoplay,
+    muted,
+    theme,
+    layout,
+    isScriptLoaded,
+    containerElement,
+  ])
 
-  return { containerRef, player: embedRef.current }
+  return { containerRef, player: embedRef.current, isReady: !!embedRef.current }
 }
