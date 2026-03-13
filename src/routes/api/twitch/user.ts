@@ -14,10 +14,13 @@ export const Route = createFileRoute('/api/twitch/user')({
         }
 
         try {
+          const headers = Object.fromEntries(request.headers)
+          const cookieHeader = request.headers.get('cookie') || ''
+
           // Get the session to check if user is authenticated
           const session = await authClient.getSession({
             fetchOptions: {
-              headers: Object.fromEntries(request.headers),
+              headers: { ...headers, cookie: cookieHeader },
             },
           })
 
@@ -28,7 +31,7 @@ export const Route = createFileRoute('/api/twitch/user')({
           // Get accounts to find Twitch
           const accounts = await authClient.listAccounts({
             fetchOptions: {
-              headers: Object.fromEntries(request.headers),
+              headers: { ...headers, cookie: cookieHeader },
             },
           })
 
@@ -44,7 +47,7 @@ export const Route = createFileRoute('/api/twitch/user')({
           const tokenResult = await authClient.getAccessToken({
             providerId: 'twitch',
             fetchOptions: {
-              headers: Object.fromEntries(request.headers),
+              headers: { ...headers, cookie: cookieHeader },
             },
           })
 
