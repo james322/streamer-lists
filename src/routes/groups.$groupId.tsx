@@ -23,6 +23,14 @@ import {
 } from '@/components/ui/sidebar'
 import { Button } from '@/components/ui/button'
 import { StreamerSidebarLayout } from '@/components/streamer-sidebar'
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from '@/components/ui/combobox'
 
 export const Route = createFileRoute('/groups/$groupId')({
   component: GroupViewPage,
@@ -45,6 +53,9 @@ function AuthenticatedGroupViewContent() {
   const [visibleStreamers, setVisibleStreamers] = useState<Set<string>>(
     new Set(),
   )
+  const [selectedChatStreamer, setSelectedChatStreamer] = useState<
+    string | null
+  >(null)
   const initializedRef = useRef(false)
 
   const user = useQuery(
@@ -129,6 +140,12 @@ function AuthenticatedGroupViewContent() {
     visibleStreamers.has(s.twitchUsername),
   )
 
+  useEffect(() => {
+    if (activeStreamers.length > 0 && !selectedChatStreamer) {
+      setSelectedChatStreamer(activeStreamers[0].twitchUsername)
+    }
+  }, [activeStreamers, selectedChatStreamer])
+
   const getGridCols = (count: number) => {
     if (count === 0) return 'grid-cols-1'
     if (count === 1) return 'grid-cols-1'
@@ -167,34 +184,86 @@ function AuthenticatedGroupViewContent() {
   }
 
   const mainContent = (
-    <div className="flex-1 bg-black overflow-auto">
-      {activeStreamers.length === 0 ? (
-        <div className="flex flex-col items-center justify-center h-full text-neutral-500">
-          <LayoutGrid className="w-16 h-16 mb-4 opacity-50" />
-          <p className="text-xl mb-2">No streams selected</p>
-          <p className="text-sm">
-            Toggle streamers in the sidebar to view them
-          </p>
-        </div>
-      ) : (
-        <div
-          className={`grid ${getGridCols(activeStreamers.length)} gap-1 h-full auto-rows-fr`}
-        >
-          {activeStreamers.map((streamer) => (
-            <div key={streamer._id} className="relative bg-black min-h-[200px]">
-              <TwitchPlayer
-                channel={streamer.twitchUsername}
-                muted={true}
-                className="w-full h-full"
-              />
-              <div className="absolute top-2 left-2 bg-black/70 px-2 py-1 rounded text-white text-sm font-medium">
-                {streamer.displayName || streamer.twitchUsername}
-                <span className="text-neutral-400 ml-2 text-xs">
-                  ({streamer.listName})
-                </span>
+    <div className="flex-1 flex bg-black overflow-hidden">
+      <div className="flex-1 overflow-auto">
+        {activeStreamers.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full text-neutral-500">
+            <LayoutGrid className="w-16 h-16 mb-4 opacity-50" />
+            <p className="text-xl mb-2">No streams selected</p>
+            <p className="text-sm">
+              Toggle streamers in the sidebar to view them
+            </p>
+          </div>
+        ) : (
+          <div
+            className={`grid ${getGridCols(activeStreamers.length)} gap-1 h-full auto-rows-fr`}
+          >
+            {activeStreamers.map((streamer) => (
+              <div
+                key={streamer._id}
+                className="relative bg-black min-h-[200px]"
+              >
+                <TwitchPlayer
+                  channel={streamer.twitchUsername}
+                  muted={true}
+                  className="w-full h-full"
+                />
+                <div className="absolute top-2 left-2 bg-black/70 px-2 py-1 rounded text-white text-sm font-medium">
+                  {streamer.displayName || streamer.twitchUsername}
+                  <span className="text-neutral-400 ml-2 text-xs">
+                    ({streamer.listName})
+                  </span>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
+        )}
+      </div>
+
+      {activeStreamers.length > 0 && (
+        <div className="w-full lg:w-80 h-[300px] lg:h-full border-t lg:border-t-0 lg:border-l border-gray-800 flex flex-col">
+          <div className="px-3 py-2 border-b border-gray-800 bg-neutral-900">
+            <Combobox
+              value={
+                activeStreamers.find(
+                  (s) => s.twitchUsername === selectedChatStreamer,
+                ) || null
+              }
+              onValueChange={(streamer) => {
+                if (streamer) {
+                  setSelectedChatStreamer(streamer.twitchUsername)
+                }
+              }}
+              items={activeStreamers}
+              isItemEqualToValue={(item, value) =>
+                item.twitchUsername === value.twitchUsername
+              }
+              itemToStringLabel={(item) =>
+                item.displayName || item.twitchUsername
+              }
+            >
+              <ComboboxInput placeholder="Select chat..." className="w-full" />
+              <ComboboxContent>
+                <ComboboxEmpty>No streamers.</ComboboxEmpty>
+                <ComboboxList>
+                  {(item) => (
+                    <ComboboxItem key={item._id} value={item}>
+                      {item.displayName || item.twitchUsername}
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
+          </div>
+          {selectedChatStreamer && (
+            <iframe
+              src={`https://www.twitch.tv/embed/${selectedChatStreamer}/chat?parent=${window.location.hostname}&darkpopout`}
+              frameBorder="0"
+              scrolling="no"
+              className="flex-1 w-full"
+              title={`${selectedChatStreamer} chat`}
+            />
+          )}
         </div>
       )}
     </div>

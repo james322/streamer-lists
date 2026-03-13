@@ -75,6 +75,9 @@ function MultiStreamPage() {
   const [visibleStreamers, setVisibleStreamers] = useState<Set<string>>(
     new Set(),
   )
+  const [selectedChatStreamer, setSelectedChatStreamer] = useState<
+    string | null
+  >(null)
   const { twitchAccountId } = useTwitchAccount()
   const [selectedList, setSelectedList] = useState<{
     _id: Id<'lists'>
@@ -247,6 +250,12 @@ function MultiStreamPage() {
 
   const activeStreamers = streamers.filter((s) => visibleStreamers.has(s))
 
+  useEffect(() => {
+    if (activeStreamers.length > 0 && !selectedChatStreamer) {
+      setSelectedChatStreamer(activeStreamers[0])
+    }
+  }, [activeStreamers, selectedChatStreamer])
+
   // Calculate grid columns based on number of active streams
   const getGridCols = (count: number) => {
     if (count === 0) return 'grid-cols-1'
@@ -274,32 +283,64 @@ function MultiStreamPage() {
     <SidebarProvider defaultOpen={true}>
       <div className="flex h-[calc(100vh-64px)] w-full relative">
         {/* Main content area - Grid of streams */}
-        <div className="flex-1 bg-black overflow-auto">
-          {activeStreamers.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-neutral-500">
-              <LayoutGrid className="w-16 h-16 mb-4 opacity-50" />
-              <p className="text-xl mb-2">No streams selected</p>
-              <p className="text-sm">
-                Toggle streamers in the sidebar to view them
-              </p>
-            </div>
-          ) : (
-            <div
-              className={`grid ${getGridCols(activeStreamers.length)} gap-1 h-full auto-rows-fr`}
-            >
-              {activeStreamers.map((streamer) => (
-                <div key={streamer} className="relative bg-black min-h-[200px]">
-                  <TwitchPlayer
-                    channel={streamer}
-                    muted={true}
-                    className="w-full h-full"
-                  />
-                  {/* Streamer name overlay */}
-                  <div className="absolute top-2 left-2 bg-black/70 px-2 py-1 rounded text-white text-sm font-medium">
-                    {streamer}
+        <div className="flex-1 flex bg-black overflow-hidden">
+          <div className="flex-1 overflow-auto">
+            {activeStreamers.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-full text-neutral-500">
+                <LayoutGrid className="w-16 h-16 mb-4 opacity-50" />
+                <p className="text-xl mb-2">No streams selected</p>
+                <p className="text-sm">
+                  Toggle streamers in the sidebar to view them
+                </p>
+              </div>
+            ) : (
+              <div
+                className={`grid ${getGridCols(activeStreamers.length)} gap-1 h-full auto-rows-fr`}
+              >
+                {activeStreamers.map((streamer) => (
+                  <div
+                    key={streamer}
+                    className="relative bg-black min-h-[200px]"
+                  >
+                    <TwitchPlayer
+                      channel={streamer}
+                      muted={true}
+                      className="w-full h-full"
+                    />
+                    {/* Streamer name overlay */}
+                    <div className="absolute top-2 left-2 bg-black/70 px-2 py-1 rounded text-white text-sm font-medium">
+                      {streamer}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
+            )}
+          </div>
+
+          {activeStreamers.length > 0 && (
+            <div className="w-full lg:w-80 h-[300px] lg:h-full border-t lg:border-t-0 lg:border-l border-gray-800 flex flex-col">
+              <div className="px-3 py-2 border-b border-gray-800 bg-neutral-900">
+                <select
+                  value={selectedChatStreamer || ''}
+                  onChange={(e) => setSelectedChatStreamer(e.target.value)}
+                  className="w-full bg-neutral-800 text-white px-3 py-2 rounded border border-neutral-700 text-sm"
+                >
+                  {activeStreamers.map((streamer) => (
+                    <option key={streamer} value={streamer}>
+                      {streamer}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {selectedChatStreamer && (
+                <iframe
+                  src={`https://www.twitch.tv/embed/${selectedChatStreamer}/chat?parent=${window.location.hostname}&darkpopout`}
+                  frameBorder="0"
+                  scrolling="no"
+                  className="flex-1 w-full"
+                  title={`${selectedChatStreamer} chat`}
+                />
+              )}
             </div>
           )}
         </div>
