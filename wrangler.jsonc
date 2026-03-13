@@ -27,5 +27,6 @@
     "VITE_SENTRY_DSN": "https://c54b3c0655b04f7c5b83fbeb1e2ada4c@o4508434720489472.ingest.us.sentry.io/4510981656477696",
     "SENTRY_ORG": "acuestick-labs",
     "SENTRY_PROJECT": "streamer-lists",
+    "VITE_TWITCH_PARENT": "sl.jamesbrown.dev",
   },
 }

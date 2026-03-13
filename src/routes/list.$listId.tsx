@@ -63,6 +63,7 @@ function ListDetailPage() {
       try {
         const response = await fetch(
           `/api/twitch/search?q=${encodeURIComponent(searchQuery)}`,
+          { credentials: 'include' },
         )
 
         if (!response.ok) {

@@ -161,6 +161,7 @@ function MultiStreamPage() {
         try {
           const response = await fetch(
             `/api/twitch/user?username=${encodeURIComponent(streamerUsername)}`,
+            { credentials: 'include' },
           )
           if (response.ok) {
             twitchUser = await response.json()
@@ -214,6 +215,7 @@ function MultiStreamPage() {
         try {
           const response = await fetch(
             `/api/twitch/user?username=${encodeURIComponent(streamerUsername)}`,
+            { credentials: 'include' },
           )
           if (response.ok) {
             twitchUser = await response.json()

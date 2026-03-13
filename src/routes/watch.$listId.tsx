@@ -90,6 +90,7 @@ function WatchPage() {
     try {
       const response = await fetch(
         `/api/twitch/streams?usernames=${usernames.join(',')}`,
+        { credentials: 'include' },
       )
 
       if (!response.ok) {
