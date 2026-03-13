@@ -148,7 +148,9 @@ export function useTwitchEmbed({
     exitPictureInPicture: () => Promise<void>
   }
 
-  const [isScriptLoaded, setIsScriptLoaded] = useState(!!window.Twitch)
+  const [isScriptLoaded, setIsScriptLoaded] = useState(
+    () => typeof window !== 'undefined' && !!window.Twitch,
+  )
   const [containerElement, setContainerElement] =
     useState<HTMLDivElement | null>(null)
   const embedRef = useRef<TwitchPlayer | null>(null)
