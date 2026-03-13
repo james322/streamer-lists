@@ -218,7 +218,6 @@ function WatchPage() {
         {selectedStreamer ? (
           <div
             ref={videoContainerRef}
-            key={selectedStreamer}
             className="w-full h-full absolute inset-0"
           />
         ) : (
@@ -231,7 +230,7 @@ function WatchPage() {
       {selectedStreamer && (
         <div className="w-full lg:w-96 h-[400px] lg:h-full border-t lg:border-t-0 lg:border-l border-gray-800">
           <iframe
-            src={`https://www.twitch.tv/embed/${selectedStreamer}/chat?parent=${window.location.hostname}&darkpopout`}
+            src={`https://www.twitch.tv/embed/${selectedStreamer}/chat?parent=${import.meta.env.VITE_TWITCH_PARENT}&darkpopout`}
             frameBorder="0"
             scrolling="no"
             className="w-full h-full"

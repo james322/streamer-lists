@@ -258,7 +258,7 @@ function AuthenticatedMultiStreamContent() {
           </div>
           {selectedChatStreamer && (
             <iframe
-              src={`https://www.twitch.tv/embed/${selectedChatStreamer}/chat?parent=${window.location.hostname}&darkpopout`}
+              src={`https://www.twitch.tv/embed/${selectedChatStreamer}/chat?parent=${import.meta.env.VITE_TWITCH_PARENT}&darkpopout`}
               frameBorder="0"
               scrolling="no"
               className="flex-1 w-full"

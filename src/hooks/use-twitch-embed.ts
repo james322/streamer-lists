@@ -73,6 +73,7 @@ declare global {
         }
         addEventListener: (event: string, callback: () => void) => void
         removeEventListener: (event: string, callback: () => void) => void
+        setChannel: (channel: string) => void
       }
     }
   }
@@ -154,6 +155,15 @@ export function useTwitchEmbed({
   const [containerElement, setContainerElement] =
     useState<HTMLDivElement | null>(null)
   const embedRef = useRef<TwitchPlayer | null>(null)
+  const embedInstanceRef = useRef<InstanceType<
+    NonNullable<Window['Twitch']>['Embed']
+  > | null>(null)
+  const containerIdRef = useRef<string | null>(null)
+
+  // Generate stable unique ID once
+  useEffect(() => {
+    containerIdRef.current = `twitch-embed-${Math.random().toString(36).substr(2, 12)}`
+  }, [])
 
   // Callback ref to get the container element
   const containerRef = useCallback((node: HTMLDivElement | null) => {
@@ -200,16 +210,24 @@ export function useTwitchEmbed({
   // Create/destroy embed when channel or script state changes
   useEffect(() => {
     if (!isScriptLoaded || !containerElement || !channel) return
+    if (!containerIdRef.current) return
 
     const twitch = window.Twitch
     if (!twitch) return
 
-    const containerId = `twitch-embed-${Math.random().toString(36).substr(2, 9)}`
-    containerElement.id = containerId
+    // If embed already exists, just switch channel
+    if (embedRef.current && embedInstanceRef.current) {
+      embedInstanceRef.current.setChannel(channel)
+      return
+    }
 
-    const parents = parent ? [parent] : [window.location.hostname]
+    containerElement.id = containerIdRef.current
 
-    const embed = new twitch.Embed(containerId, {
+    const parents = parent
+      ? [parent]
+      : [import.meta.env.VITE_TWITCH_PARENT as string]
+
+    const embed = new twitch.Embed(containerIdRef.current, {
       width,
       height,
       channel,
@@ -220,10 +238,12 @@ export function useTwitchEmbed({
       layout,
     })
 
+    embedInstanceRef.current = embed
     embedRef.current = embed.getPlayer()
 
     return () => {
       embedRef.current = null
+      embedInstanceRef.current = null
       // Clean up by removing the embed iframe
       const iframe = containerElement.querySelector('iframe')
       if (iframe) {
