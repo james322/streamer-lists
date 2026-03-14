@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { json } from '@tanstack/react-start'
 import { api } from '../../../../convex/_generated/api'
-import { fetchAuthQuery } from '@/lib/auth-server'
+import { fetchAuthAction } from '@/lib/auth-server'
 
 const MAX_QUERY_LENGTH = 100
 
@@ -28,7 +28,7 @@ export const Route = createFileRoute('/api/twitch/search')({
         }
 
         try {
-          const accessToken = await fetchAuthQuery(
+          const accessToken = await fetchAuthAction(
             api.streamers.getTwitchAccessToken,
           )
 

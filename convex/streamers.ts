@@ -1,5 +1,5 @@
 import { v } from 'convex/values'
-import { mutation, query } from './_generated/server'
+import { action, mutation, query } from './_generated/server'
 import { authComponent, createAuth } from './auth'
 import type { GenericCtx } from '@convex-dev/better-auth'
 import type { DataModel } from './_generated/dataModel'
@@ -130,27 +130,44 @@ export const reorderStreamers = mutation({
   },
 })
 
-export const getTwitchAccessToken = query({
+export const getTwitchAccessToken = action({
   args: {},
   handler: async (ctx: GenericCtx<DataModel>) => {
-    const { auth, headers } = await authComponent.getAuth(createAuth, ctx)
-    const session = await auth.api.getSession({ headers })
-    if (!session) {
+    try {
+      const { auth, headers } = await authComponent.getAuth(createAuth, ctx)
+      const session = await auth.api.getSession({ headers })
+      if (!session) {
+        return null
+      }
+
+      const accounts = await auth.api.listUserAccounts({ headers })
+      const twitchAccount = accounts.find(
+        (acc: { providerId: string }) => acc.providerId === 'twitch',
+      )
+      if (!twitchAccount) {
+        return null
+      }
+
+      const token = await auth.api.getAccessToken({
+        body: { providerId: 'twitch' },
+        headers,
+      })
+
+      if (
+        token.accessTokenExpiresAt &&
+        token.accessTokenExpiresAt.getTime() < Date.now()
+      ) {
+        const refreshed = await auth.api.refreshToken({
+          body: { providerId: 'twitch' },
+          headers,
+        })
+        return refreshed.accessToken ?? null
+      }
+
+      return token.accessToken
+    } catch (error) {
+      console.error('getTwitchAccessToken error:', error)
       return null
     }
-
-    const accounts = await auth.api.listUserAccounts({ headers })
-    const twitchAccount = accounts.find(
-      (acc: { providerId: string }) => acc.providerId === 'twitch',
-    )
-    if (!twitchAccount) {
-      return null
-    }
-
-    const token = await auth.api.getAccessToken({
-      body: { providerId: 'twitch' },
-      headers,
-    })
-    return token.accessToken
   },
 })
