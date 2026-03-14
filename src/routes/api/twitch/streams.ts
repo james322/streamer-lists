@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { json } from '@tanstack/react-start'
-import { authClient } from '@/lib/auth-client'
+import { api } from '../../../../convex/_generated/api'
+import { fetchAuthQuery } from '@/lib/auth-server'
 
 const MAX_USERNAMES = 100
 
@@ -29,55 +30,14 @@ export const Route = createFileRoute('/api/twitch/streams')({
         }
 
         try {
-          const headers = Object.fromEntries(request.headers)
-          const cookieHeader = request.headers.get('cookie') || ''
+          const accessToken = await fetchAuthQuery(
+            api.streamers.getTwitchAccessToken,
+          )
 
-          // Get the session to check if user is authenticated
-          const session = await authClient.getSession({
-            fetchOptions: {
-              headers: { ...headers, cookie: cookieHeader },
-            },
-          })
-
-          if (!session.data) {
+          if (!accessToken) {
             return json({ error: 'Not authenticated' }, { status: 401 })
           }
 
-          // Get accounts to find Twitch
-          const accounts = await authClient.listAccounts({
-            fetchOptions: {
-              headers: { ...headers, cookie: cookieHeader },
-            },
-          })
-
-          const twitchAccount = accounts.data?.find(
-            (acc) => acc.providerId === 'twitch',
-          )
-
-          if (!twitchAccount?.accountId) {
-            return json({ error: 'No Twitch account linked' }, { status: 401 })
-          }
-
-          // Use Better Auth's getAccessToken which auto-refreshes expired tokens
-          const tokenResult = await authClient.getAccessToken({
-            providerId: 'twitch',
-            fetchOptions: {
-              headers: { ...headers, cookie: cookieHeader },
-            },
-          })
-
-          if (!tokenResult.data?.accessToken) {
-            return json(
-              {
-                error: 'Failed to get Twitch access token',
-                token: tokenResult,
-                session: session.data,
-              },
-              { status: 500 },
-            )
-          }
-
-          // Call Twitch API
           const clientId = process.env.TWITCH_CLIENT_ID
           if (!clientId) {
             return json(
@@ -95,7 +55,7 @@ export const Route = createFileRoute('/api/twitch/streams')({
             `https://api.twitch.tv/helix/streams?${params.toString()}`,
             {
               headers: {
-                Authorization: `Bearer ${tokenResult.data.accessToken}`,
+                Authorization: `Bearer ${accessToken}`,
                 'Client-Id': clientId,
               },
             },

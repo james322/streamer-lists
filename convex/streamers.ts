@@ -1,5 +1,8 @@
 import { v } from 'convex/values'
 import { mutation, query } from './_generated/server'
+import { authComponent, createAuth } from './auth'
+import type { GenericCtx } from '@convex-dev/better-auth'
+import type { DataModel } from './_generated/dataModel'
 
 export const getListStreamers = query({
   args: { listId: v.id('lists') },
@@ -124,5 +127,30 @@ export const reorderStreamers = mutation({
     for (let i = 0; i < args.streamerIds.length; i++) {
       await ctx.db.patch(args.streamerIds[i], { order: i })
     }
+  },
+})
+
+export const getTwitchAccessToken = query({
+  args: {},
+  handler: async (ctx: GenericCtx<DataModel>) => {
+    const { auth, headers } = await authComponent.getAuth(createAuth, ctx)
+    const session = await auth.api.getSession({ headers })
+    if (!session) {
+      return null
+    }
+
+    const accounts = await auth.api.listUserAccounts({ headers })
+    const twitchAccount = accounts.find(
+      (acc: { providerId: string }) => acc.providerId === 'twitch',
+    )
+    if (!twitchAccount) {
+      return null
+    }
+
+    const token = await auth.api.getAccessToken({
+      body: { providerId: 'twitch' },
+      headers,
+    })
+    return token.accessToken
   },
 })
