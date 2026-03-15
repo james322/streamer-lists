@@ -49,6 +49,8 @@ function WatchPage() {
   const { twitchAccountId } = useTwitchAccount()
   const [streamStatus, setStreamStatus] = useState<StreamStatus>({})
   const [isPolling, setIsPolling] = useState(false)
+  const [chatError, setChatError] = useState(false)
+  const [chatRetryCount, setChatRetryCount] = useState(0)
 
   const streamers = useQuery(api.streamers.getListStreamers, {
     listId: listId as Id<'lists'>,
@@ -231,12 +233,29 @@ function WatchPage() {
       {selectedStreamer && (
         <div className="w-full lg:w-96 h-[400px] lg:h-full border-t lg:border-t-0 lg:border-l border-gray-800">
           <iframe
+            key={`chat-${selectedStreamer}-${chatRetryCount}`}
             src={`https://www.twitch.tv/embed/${selectedStreamer}/chat?parent=${import.meta.env.VITE_TWITCH_PARENT}&darkpopout`}
             frameBorder="0"
             scrolling="no"
             className="w-full h-full"
             title={`${selectedStreamer} chat`}
+            onLoad={() => {
+              setChatError(false)
+            }}
+            onError={() => {
+              console.error('Chat failed to load, retrying...')
+              if (chatRetryCount < 3) {
+                setChatRetryCount((c) => c + 1)
+              } else {
+                setChatError(true)
+              }
+            }}
           />
+          {chatError && (
+            <div className="absolute inset-0 flex items-center justify-center bg-neutral-900 text-neutral-400">
+              <p>Chat unavailable</p>
+            </div>
+          )}
         </div>
       )}
     </div>
