@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQuery } from 'convex/react'
-import { ArrowLeft, Circle } from 'lucide-react'
+import { ArrowLeft, ChevronDown, Circle, Settings } from 'lucide-react'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
@@ -25,6 +25,7 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
 import { StreamerSidebarLayout } from '@/components/streamer-sidebar'
+import { Switch } from '@/components/ui/switch'
 
 export const Route = createFileRoute('/watch/$listId')({
   component: WatchPage,
@@ -51,6 +52,8 @@ function WatchPage() {
   const [isPolling, setIsPolling] = useState(false)
   const [chatError, setChatError] = useState(false)
   const [chatRetryCount, setChatRetryCount] = useState(0)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [alwaysViewFirst, setAlwaysViewFirst] = useState(false)
 
   const streamers = useQuery(api.streamers.getListStreamers, {
     listId: listId as Id<'lists'>,
@@ -146,6 +149,24 @@ function WatchPage() {
       }
     }
   }, [streamers, streamStatus, selectedStreamer])
+
+  useEffect(() => {
+    if (!selectedStreamer || !streamers || !alwaysViewFirst) return
+
+    const currentIndex = streamers.findIndex(
+      (s) => s.twitchUsername.toLowerCase() === selectedStreamer.toLowerCase(),
+    )
+    if (currentIndex === -1) return
+
+    const firstLive = streamers.find(
+      (s) =>
+        s.twitchUsername.toLowerCase() !== selectedStreamer.toLowerCase() &&
+        streamStatus[s.twitchUsername.toLowerCase()],
+    )
+    if (firstLive && currentIndex > 0) {
+      setSelectedStreamer(firstLive.twitchUsername)
+    }
+  }, [streamStatus, selectedStreamer, streamers, alwaysViewFirst])
 
   useEffect(() => {
     if (!selectedStreamer || !streamers) return
@@ -377,6 +398,31 @@ function WatchPage() {
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>
+
+      <div className="px-4 py-2 border-t">
+        <button
+          onClick={() => setSettingsOpen(!settingsOpen)}
+          className="flex items-center justify-between w-full text-sm font-medium text-muted-foreground hover:text-foreground"
+        >
+          <span className="flex items-center gap-2">
+            <Settings size={16} />
+            Settings
+          </span>
+          <ChevronDown
+            size={16}
+            className={cn('transition-transform', settingsOpen && 'rotate-180')}
+          />
+        </button>
+        {settingsOpen && (
+          <div className="mt-3 flex items-center justify-between">
+            <span className="text-sm">Always view 1st in list</span>
+            <Switch
+              checked={alwaysViewFirst}
+              onCheckedChange={setAlwaysViewFirst}
+            />
+          </div>
+        )}
+      </div>
     </>
   )
 
