@@ -153,6 +153,7 @@ function MultiStreamPage() {
   const handleSaveToList = async () => {
     if (!user || !selectedList || streamers.length === 0 || isSaving) return
     setIsSaving(true)
+    let hasLimitError = false
     try {
       // Add each streamer to the selected list
       for (const streamerUsername of streamers) {
@@ -178,12 +179,21 @@ function MultiStreamPage() {
             twitchId: twitchUser?.id,
             displayName: twitchUser?.displayName || streamerUsername,
           })
-        } catch {
-          // Streamer might already exist in list, continue
+        } catch (error) {
+          if (
+            error instanceof Error &&
+            error.message.includes('100 streamers')
+          ) {
+            hasLimitError = true
+          }
         }
       }
       setSelectedList(null)
-      toast.success(`Streamers saved to ${selectedList.name}!`)
+      if (hasLimitError) {
+        toast.error('List reached the 100 streamer limit')
+      } else {
+        toast.success(`Streamers saved to ${selectedList.name}!`)
+      }
       // Navigate to multilist page with saved param
       navigate({
         to: '/multilist/$listId',
@@ -200,6 +210,7 @@ function MultiStreamPage() {
     if (!user || !newListName.trim() || streamers.length === 0 || isSaving)
       return
     setIsSaving(true)
+    let hasLimitError = false
     try {
       // Create the new list
       const listId = await createList({
@@ -232,14 +243,24 @@ function MultiStreamPage() {
             twitchId: twitchUser?.id,
             displayName: twitchUser?.displayName || streamerUsername,
           })
-        } catch {
-          // Streamer might already exist in list, continue
+        } catch (error) {
+          if (
+            error instanceof Error &&
+            error.message.includes('100 streamers')
+          ) {
+            hasLimitError = true
+          }
         }
       }
 
       setNewListName('')
       setShowCreateForm(false)
       // Navigate to multilist page with saved param (toast shown there)
+      if (hasLimitError) {
+        toast.error('List reached the 100 streamer limit')
+        setIsSaving(false)
+        return
+      }
       navigate({
         to: '/multilist/$listId',
         params: { listId },

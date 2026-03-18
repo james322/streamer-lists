@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery } from 'convex/react'
 import { ArrowLeft, ChevronDown, ChevronUp, Search, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { api } from '../../convex/_generated/api'
 import type { Id } from '../../convex/_generated/dataModel'
@@ -109,16 +110,22 @@ function ListDetailPage() {
 
   const handleSelectStreamer = async (twitchUser: TwitchUser) => {
     if (!user) return
-    await addStreamer({
-      listId: listId as Id<'lists'>,
-      userId: user._id,
-      twitchUsername: twitchUser.login,
-      twitchId: twitchUser.id,
-      displayName: twitchUser.display_name,
-    })
-    setSearchQuery('')
-    setSearchResults([])
-    setShowResults(false)
+    try {
+      await addStreamer({
+        listId: listId as Id<'lists'>,
+        userId: user._id,
+        twitchUsername: twitchUser.login,
+        twitchId: twitchUser.id,
+        displayName: twitchUser.display_name,
+      })
+      setSearchQuery('')
+      setSearchResults([])
+      setShowResults(false)
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Failed to add streamer',
+      )
+    }
   }
 
   const handleRemoveStreamer = async (streamerId: Id<'listStreamers'>) => {

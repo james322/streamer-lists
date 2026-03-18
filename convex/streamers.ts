@@ -71,11 +71,15 @@ export const addStreamer = mutation({
       return existing._id
     }
 
-    // Get max order for new streamer
+    // Get max order for new streamer and check limit
     const allStreamers = await ctx.db
       .query('listStreamers')
       .withIndex('by_list', (q) => q.eq('listId', args.listId))
       .collect()
+
+    if (allStreamers.length >= 100) {
+      throw new Error('Lists are limited to 100 streamers')
+    }
 
     const maxOrder = allStreamers.reduce((max, s) => Math.max(max, s.order), -1)
 
