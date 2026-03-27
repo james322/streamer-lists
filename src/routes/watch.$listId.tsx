@@ -150,26 +150,27 @@ function WatchPage() {
     }
   }, [streamers, streamStatus, selectedStreamer])
 
-  useEffect(() => {
-    if (!selectedStreamer || !streamers || !alwaysViewFirst) return
+  const handleStreamerSwitch = useCallback(
+    (username: string) => {
+      if (username.toLowerCase() === selectedStreamer?.toLowerCase()) return
+      setSelectedStreamer(username)
+    },
+    [selectedStreamer, setSelectedStreamer],
+  )
 
-    const currentIndex = streamers.findIndex(
-      (s) => s.twitchUsername.toLowerCase() === selectedStreamer.toLowerCase(),
-    )
-    if (currentIndex === -1) return
+  useEffect(() => {
+    if (!streamers || streamers.length === 0 || !alwaysViewFirst) return
 
     const firstLive = streamers.find(
-      (s) =>
-        s.twitchUsername.toLowerCase() !== selectedStreamer.toLowerCase() &&
-        streamStatus[s.twitchUsername.toLowerCase()],
+      (s) => streamStatus[s.twitchUsername.toLowerCase()],
     )
-    if (firstLive && currentIndex > 0) {
-      setSelectedStreamer(firstLive.twitchUsername)
+    if (firstLive) {
+      handleStreamerSwitch(firstLive.twitchUsername)
     }
-  }, [streamStatus, selectedStreamer, streamers, alwaysViewFirst])
+  }, [streamStatus, alwaysViewFirst, streamers, handleStreamerSwitch])
 
   useEffect(() => {
-    if (!selectedStreamer || !streamers) return
+    if (!selectedStreamer || !streamers || alwaysViewFirst) return
 
     const isCurrentLive = streamStatus[selectedStreamer.toLowerCase()]
     if (isCurrentLive === false) {
@@ -182,7 +183,7 @@ function WatchPage() {
         setSelectedStreamer(nextLive.twitchUsername)
       }
     }
-  }, [streamStatus, selectedStreamer, streamers])
+  }, [streamStatus, selectedStreamer, streamers, alwaysViewFirst])
 
   useEffect(() => {
     if (selectedStreamer && list) {
